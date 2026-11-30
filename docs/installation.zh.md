@@ -76,7 +76,7 @@ Windows：在 PowerShell 中运行 `Get-FileHash .\fmbot-pbt-windows-x64.tar.xz 
 }
 ```
 
-模型的 `thinkingLevelMap` 映射了 `xhigh` 或 `max` 时，扫描和设计性质阶段优先使用 `xhigh`（依次回退到 `max`、`high`）；见[任务阶段](subcommands.zh.md#任务阶段)与 [`PBT_DESIGN_THINKING`](subcommands.zh.md#环境变量)。其他字段见[模型配置参考](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/models-configuration.md)与[服务商参考](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/providers.md)。
+模型的 `thinkingLevelMap` 映射了 `xhigh` 或 `max` 时，扫描和设计性质阶段优先使用 `xhigh`（依次回退到 `max`、`high`）；见[任务阶段](subcommands.zh.md#任务阶段)与 [`PBT_DESIGN_THINKING` / `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL`](subcommands.zh.md#环境变量)。其他字段见[模型配置参考](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/models-configuration.md)与[服务商参考](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/providers.md)。
 
 HTTPS 默认使用系统与内置证书，并对华为及官方依赖源启用[企业证书兼容](network.zh.md)，无需额外配置。
 

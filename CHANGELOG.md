@@ -10,6 +10,26 @@ maintained independently.
 Entries before v0.1.7 predate this file and remain available in the Release
 history. / v0.1.7 之前的版本早于本文件，仍可在 Release 历史中查看。
 
+## 0.6.1 - 2026-11-30
+
+### English
+
+Stable release. Changes since 0.6.0:
+
+- **Time-budgeted completeness workflow and symbolic pre-sliced scanning:** `build-run` and `hook-run` accept `--time-budget <duration>` (`PBT_TIME_BUDGET`, e.g. `30m`, `1h`) to pace scan, property authoring, continuation, and close-out review against a wall-clock budget. `scan_modules` pre-slices source files into symbol-bounded subagent batches, writes `SYMBOL_INDEX.json` (`P0` / `P1` / `excluded`), and records a four-layer completeness scorecard in `report.json`, `REPORT.md`, and `REPORT.html` (#1102).
+- **Bundled native `tree-sitter` grammars and static reachability:** Ships native N-API `tree-sitter` grammars across all release platforms for C, C++, Rust, Go, Python, Java, Kotlin, JavaScript/TypeScript, and ArkTS (`tree-sitter-arkts`), computing static call-graph reachability (`entryPoints`, `publicApis`, `reachableInternal`, `unreachedInternal`) directly into `SYMBOL_INDEX.json` (#1103).
+- **Full user invocation in final reports and C++ bug-record precision:** `report.json` (`run.invocation`), `REPORT.md`, and `REPORT.html` now record and render the caller's complete invocation (entry and session mode, credential-redacted CLI command line, in-session or `watch` child command, structured CLI parameters, and verbatim interactive/CLI prompts) across `resume` and `finalize`, while spilling large `--prompt-file` inputs off `process.env`. `record_bug` template-text validation now accepts multi-word C/C++ type specifiers, generic parameter lists (`<unsigned char>`, `<typename T>`), and `TODO` comments inside unified `diff` fences (#1105).
+- **ArkTS receipt binding, scope-scan reuse, and tooling:** Binds ArkTS Hypium case receipts and final app digests to the final deployed app/test HAP pair across test modules, invalidates stale test-only receipts after app reinstalls, checks sibling suite receipts before settling, and shares offset-preserving ArkTS source masking (#1091, #1101). Reuses verified scope-scan analyses with a bounded source index, guards parsed function-index row counts in the coverage footer, and updates Biome to 2.6.8, TypeScript to 7.0.2, and Vitest to 5.1.1 (#1098, #1099, #1100).
+
+### 中文
+
+正式版。自 0.6.0 以来的变化：
+
+- **时间预算完备性工作流与符号预切片扫描：**`build-run` 和 `hook-run` 支持 `--time-budget <时长>`（`PBT_TIME_BUDGET`，如 `30m`、`1h`），按挂钟时间预算统筹扫描、性质编写、续跑与收尾审查阶段。`scan_modules` 将源文件按符号边界预切片分发给子代理，生成 `SYMBOL_INDEX.json`（`P0` / `P1` / `excluded` 分级），并在 `report.json`、`REPORT.md` 与 `REPORT.html` 中输出四层完备性评分卡（#1102）。
+- **随包内置原生 `tree-sitter` 语法器与静态可达性分析：**全平台发布包内置 C、C++、Rust、Go、Python、Java、Kotlin、JavaScript/TypeScript 与 ArkTS（`tree-sitter-arkts`）原生 N-API `tree-sitter` 解析器，在扫描阶段静态构建调用图并把可达性分类（`entryPoints`、`publicApis`、`reachableInternal`、`unreachedInternal`）写入 `SYMBOL_INDEX.json`（#1103）。
+- **最终报告展示完整用户指令与 C++ 缺陷记录精度优化：**`report.json`（`run.invocation`）、`REPORT.md` 与 `REPORT.html` 新增 `用户指令` 章节，完整记录并渲染运行模式、脱敏后的命令行、会话内或 `watch` 子命令、结构化参数列表及交互式/命令行 Prompt 原文，跨 `resume` 与 `finalize` 保持一致并将超大 `--prompt-file` 落盘以避免环境变量溢出。修复 `record_bug` 模板占位符校验对 C/C++ 多词基础类型、模板参数（如 `<unsigned char>`、`<typename T>`）及统一 `diff` 代码块内 `TODO` 注释的误判（#1105）。
+- **ArkTS 设备回执绑定、范围扫描复用与工具链升级：**将 ArkTS Hypium 用例回执与应用摘要严格绑定到最终部署的应用/测试 HAP 组合，应用重装后自动失效旧的仅测试回执，收尾前核验同级测试套件回执，并统一保留字节偏移的 ArkTS 源码掩码逻辑（#1091、#1101）。支持复用经校验的范围扫描结果并返回有界源码索引，加固覆盖率页脚函数表行数解析，并将开发工具链升级至 Biome 2.6.8、TypeScript 7.0.2 与 Vitest 5.1.1（#1098、#1099、#1100）。
+
 ## 0.6.0 - 2026-11-28
 
 ### English

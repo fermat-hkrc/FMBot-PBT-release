@@ -76,7 +76,7 @@ Set defaults in `~/.pi-pbt/agent/settings.json` (merge with any existing file):
 }
 ```
 
-Scan and Plan run at `xhigh` thinking (falling back to `max`, then `high`) when mapped in `thinkingLevelMap`; see [campaign phase](subcommands.md#campaign-phase) and [`PBT_DESIGN_THINKING`](subcommands.md#environment-variables). Other fields: [model configuration reference](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/models-configuration.md) and [provider reference](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/providers.md).
+Scan and Plan run at `xhigh` thinking (falling back to `max`, then `high`) when mapped in `thinkingLevelMap`; see [campaign phase](subcommands.md#campaign-phase) and [`PBT_DESIGN_THINKING` / `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL`](subcommands.md#environment-variables). Other fields: [model configuration reference](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/models-configuration.md) and [provider reference](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/providers.md).
 
 HTTPS uses system and bundled roots, with automatic [enterprise certificate compatibility](network.md) for Huawei and official dependencies.
 

@@ -20,15 +20,15 @@
 | `fmbot-pbt skill-install` | 给 coding agent 安装 `pi-pbt-dev` skill |
 | `fmbot-pbt kea` | HarmonyOS 真机界面测试（实验性），见 [Kea 指南](kea.zh.md) |
 
-通用参数：`--help` / `-h`（或 `fmbot-pbt help <命令>`）查看用法；`--lang zh` 输出中文；`--effort quick|standard|thorough` 选择[测试深度](#测试深度)；`--provider`、`--model`、`--thinking` 选择模型；`--target <目录或文件>` 指定被测代码；`--out <目录>` 指定输出目录。不按单个函数筛选时请省略 `--func`。
+通用参数：`--help` / `-h`（或 `fmbot-pbt help <命令>`）查看用法；`--lang zh` 输出中文；`--effort quick|standard|thorough` 选择[测试深度](#测试深度)；`--time-budget 60m` 设定硬时间上限；`--provider`、`--model`、`--worker-model`、`--thinking` 选择模型；`--target <目录或文件>` 指定被测代码；`--out <目录>` 指定输出目录。不按单个函数筛选时请省略 `--func`。
 
 ## `hook-run`
 
 ```text
 fmbot-pbt hook-run <sha> [--target <dir|file> [--func <name>]] [--whole] [--base <rev>] [--spec <file>]...
   [--build-cmd "<command>" [--build-dir <dir>]] [--out <dir>] [--scratch-dir <dir>]
-  [--effort …] [--lang zh] [--cov-mode incremental|full] [--prompt <text> | --prompt-file <path>]
-  [--provider <p>] [--model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
+  [--effort …] [--time-budget <dur>] [--lang zh] [--cov-mode incremental|full] [--prompt <text> | --prompt-file <path>]
+  [--provider <p>] [--model <m>] [--worker-model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
 ```
 
 | 输入 | 参数 | 说明 |
@@ -56,9 +56,9 @@ fmbot-pbt hook-run <sha> [--target <dir|file> [--func <name>]] [--whole] [--base
 ```text
 fmbot-pbt build-run --build-cmd "<command>" [--build-dir <dir>] [--target <dir|file> [--func <name>]]
   [--diff <file> | --commit <sha>] [--spec <file>]... [--out <dir>] [--isolate [--isolate-test-sdk <版本>]]
-  [--effort …] [--lang zh] [--prompt <text> | --prompt-file <path>]
+  [--effort …] [--time-budget <dur>] [--lang zh] [--prompt <text> | --prompt-file <path>]
   [--no-auto-resume | --auto-resume-attempts <n> --auto-resume-wait <seconds>]
-  [--provider <p>] [--model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
+  [--provider <p>] [--model <m>] [--worker-model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
 ```
 
 先运行你的构建命令，成功后再测试；`--engine acp` 改用 [Claude Code 或 codeagent](acp.zh.md) 运行。
@@ -200,8 +200,10 @@ fmbot-pbt watch [--target <dir|file>] [--base <rev>] [--spec <file>]... [--inter
 | `PBT_CODE_COVERAGE=0` | 关闭原生代码覆盖率 |
 | `PBT_CLOSEOUT_REVIEW=off` | 跳过独立复核（由内置的 pi-subagents 执行）；报告会注明未复核 |
 | `PBT_SCAN_DELEGATION=off` | 不使用并行扫描子代理 |
+| `PI_PBT_SCAN_CACHE_DIR` | 私有范围扫描缓存（默认 `~/.pi-pbt/cache/scope-analysis`，`off` 禁用）。Git 版本、范围内源码、Git 可见改动和引用文件均匹配时，可跨工作区复用源码索引，但不复用测试结果。引用无法核实时会重新扫描。 |
 | `PBT_VERDICTS=off` / `PBT_CARRY=off` | 不记录 / 不复用历史判定结果 |
 | `PBT_OH_WORKSPACE` | OpenHarmony 源码树位置；在源码树内运行时自动识别 |
 | `PBT_PHASE_MODELS` / `PBT_DESIGN_THINKING` | 按阶段指定模型，如 `{"plan":"anthropic/claude-opus-5-5"}` / 扫描和设计性质阶段的思考等级（默认 `xhigh`，`keep` 沿用会话等级） |
+| `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL` | 硬时间预算（如 `60m`、`1h`），自动预留收尾时间 / 只读扫描与复核子代理使用的独立模型 |
 | `PBT_MCP_MAX_CONCURRENT` | MCP 同时运行的测试数，默认 1 |
 | `PI_PBT_RUNS_DIR` | MCP 结果目录，默认 `~/.pi-pbt/runs` |

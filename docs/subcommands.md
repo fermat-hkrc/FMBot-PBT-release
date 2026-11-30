@@ -20,15 +20,15 @@
 | `fmbot-pbt skill-install` | install the `pi-pbt-dev` skill for a coding agent |
 | `fmbot-pbt kea` | HarmonyOS on-device UI testing (experimental); see the [Kea guide](kea.md) |
 
-Common flags: `--help` / `-h` (or `fmbot-pbt help <command>`) for usage; `--lang zh` for Chinese output; `--effort quick|standard|thorough` for [test depth](#depth); `--provider`, `--model`, `--thinking` to choose the model; `--target <dir|file>` for the code under test; `--out <dir>` for the output directory. Omit `--func` unless filtering to a single function.
+Common flags: `--help` / `-h` (or `fmbot-pbt help <command>`) for usage; `--lang zh` for Chinese output; `--effort quick|standard|thorough` for [test depth](#depth); `--time-budget 60m` for a hard time cap; `--provider`, `--model`, `--worker-model`, `--thinking` to choose models; `--target <dir|file>` for the code under test; `--out <dir>` for the output directory. Omit `--func` unless filtering to a single function.
 
 ## `hook-run`
 
 ```text
 fmbot-pbt hook-run <sha> [--target <dir|file> [--func <name>]] [--whole] [--base <rev>] [--spec <file>]...
   [--build-cmd "<command>" [--build-dir <dir>]] [--out <dir>] [--scratch-dir <dir>]
-  [--effort …] [--lang zh] [--cov-mode incremental|full] [--prompt <text> | --prompt-file <path>]
-  [--provider <p>] [--model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
+  [--effort …] [--time-budget <dur>] [--lang zh] [--cov-mode incremental|full] [--prompt <text> | --prompt-file <path>]
+  [--provider <p>] [--model <m>] [--worker-model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
 ```
 
 | Input | Flag | Meaning |
@@ -56,9 +56,9 @@ The checkout must already be at `<sha>` (mismatches exit `2` without switching b
 ```text
 fmbot-pbt build-run --build-cmd "<command>" [--build-dir <dir>] [--target <dir|file> [--func <name>]]
   [--diff <file> | --commit <sha>] [--spec <file>]... [--out <dir>] [--isolate [--isolate-test-sdk <version>]]
-  [--effort …] [--lang zh] [--prompt <text> | --prompt-file <path>]
+  [--effort …] [--time-budget <dur>] [--lang zh] [--prompt <text> | --prompt-file <path>]
   [--no-auto-resume | --auto-resume-attempts <n> --auto-resume-wait <seconds>]
-  [--provider <p>] [--model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
+  [--provider <p>] [--model <m>] [--worker-model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
 ```
 
 Runs your build command first and tests only if it succeeds; `--engine acp` runs in [Claude Code or codeagent](acp.md).
@@ -199,8 +199,10 @@ Model routing, design thinking, compaction and managed-run status share phase in
 | `PBT_CODE_COVERAGE=0` | turn native code coverage off |
 | `PBT_CLOSEOUT_REVIEW=off` | skip the independent review (run by the bundled pi-subagents); the report says it was not reviewed |
 | `PBT_SCAN_DELEGATION=off` | do not use parallel scan subagents |
+| `PI_PBT_SCAN_CACHE_DIR` | Private scope-analysis cache (default `~/.pi-pbt/cache/scope-analysis`; `off` disables). Reuses a source index, never test results, when the Git revision, scoped files, Git-visible changes and cited files match. Unverifiable references trigger a fresh scan. |
 | `PBT_VERDICTS=off` / `PBT_CARRY=off` | do not record / do not reuse earlier verdicts |
 | `PBT_OH_WORKSPACE` | the OpenHarmony source tree; detected automatically when run inside it |
 | `PBT_PHASE_MODELS` / `PBT_DESIGN_THINKING` | model per phase, e.g. `{"plan":"anthropic/claude-opus-5-5"}` / Scan and Plan thinking level (default `xhigh`, `keep` keeps session level) |
+| `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL` | hard wall-clock budget (e.g. `60m`, `1h`) with a close-out reserve / model for read-only scan and review subagents |
 | `PBT_MCP_MAX_CONCURRENT` | MCP tests running at once, default 1 |
 | `PI_PBT_RUNS_DIR` | MCP results directory, default `~/.pi-pbt/runs` |
