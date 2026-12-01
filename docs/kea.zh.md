@@ -74,14 +74,13 @@ pbt-out/
     REPORT.md        给人阅读的 Kea 结论，含 crash/ANR 与 infra-flake/tarpit 说明
 ```
 
-`LAST_RUN.json` 是 Kea 模式的机读执行摘要。另一套源码 PBT 测试任务会写
-`report.json`：它用受校验的 schema 关联源码性质、bug、构建证据与精确复现命令，
-`hook-run` 还会据此做 CI 门禁。Kea 的工作流**未要求**产出这份源码报告。
-**当前实验性限制：**CLI 收尾却仍共用 hook-run 的报告门禁，所以即使已有 GUI 结果，
-也可能因缺失或无效 `report.json` 返回 `2`。不要只靠这个退出码判断 GUI 结果，
-也不要伪造一份源码报告来满足门禁。Kea 的结果应结合
-`LAST_RUN.json`、`REPORT.md` 与 Kea2 result 文件阅读。若 `stamp_runs: false`，上述
-条目会直接写进配置的 `out` 目录，不创建带时间戳的 `runs/...` 目录。
+`LAST_RUN.json` 是 Kea 模式的机读执行摘要；Kea 工作流**未要求**产出源码测试任务的
+`report.json`。若 `stamp_runs: false`，上述条目会直接写进配置的 `out` 目录，不创建带时间戳的
+`runs/...` 子目录。
+
+**当前实验性限制：** CLI 收尾仍共用 `hook-run` 的报告门禁，已有 GUI 结果时仍可能因缺失
+`report.json` 返回 `2`。请结合 `LAST_RUN.json`、`REPORT.md` 与 Kea2 结果文件判断结论，
+不要只看退出码 `2`，也不要伪造源码报告。
 
 配置文件不存在、配置里没写 `package:`、或反编译信号缺失时，启动阶段会打印具体
 原因并以退出码 `1` 结束，不会去动手机。启动后应结合 Kea 结果与 stderr 阅读；上述共用源码报告门禁的限制可能影响最终退出码。

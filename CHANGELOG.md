@@ -10,6 +10,28 @@ maintained independently.
 Entries before v0.1.7 predate this file and remain available in the Release
 history. / v0.1.7 之前的版本早于本文件，仍可在 Release 历史中查看。
 
+## 0.6.2 - 2026-12-01
+
+### English
+
+Stable release. Changes since 0.6.1:
+
+- **Google AI Ultra OAuth and Antigravity CLI (`--agent agy`) ACP support:** Adds the `google-ai-ultra` OAuth provider (`fmbot-pbt auth login google-ai-ultra`, `fmbot-pbt setup`, and `/login` in the TUI) with local/headless PKCE sign-in, automatic token refresh, and proxy support (#1110). `--engine acp` now accepts `--agent agy` (and auto-detects `agy` when no Claude-compatible agent is installed) to run headless campaigns through Google Antigravity CLI with the same guards, steers, and MCP record tools (#1112).
+- **Host skill renamed to `pbt-test` with Antigravity support:** `fmbot-pbt skill-install` and `skill-uninstall` now install `pbt-test` (automatically cleaning up legacy `pi-pbt-dev` directories), honor `FMBOT_PBT_BIN`, and support `--host agy` (`~/.agents/skills/pbt-test` or `<repo>/.agents/skills/pbt-test`) alongside `claude`, `opencode`, `codex`, and `all` (#1116).
+- **Stateful automaton cluster gate and selective C/C++ FuzzTest / `ohos_fuzztest` support:** Groups coupled lifecycle/container methods from `SYMBOL_INDEX.json` into stateful clusters requiring at least one `state_machine` property (or an explicit `stateful_exempt` rationale), and adds selective Google FuzzTest (`FUZZ_TEST`) and OpenHarmony `ohos_fuzztest` / `host_product` GTest-hosted libFuzzer support alongside RapidCheck (#1107, #1108). Fixes `tree-sitter` parsing on source files >=32 KiB, merges split `include/` and `src/` stateful clusters, and resolves OpenHarmony workspace callers during reachability checks (#1109).
+- **ArkTS suite batching and receipt-backed final suite replay:** Batches ArkTS Hypium suite verification without widening `--func` / `--test-class` selectors (#1097), derives `reproduction.finalSuites` in `report.json`, `REPORT.md`, and `REPORT.html` from accepted final HAP deployment receipts while retracting stale commands (#1104), and separates PandaCheck conformance fixtures from shipped skill files (#1096).
+- **Documentation gate and dependencies:** Enforces line, character, and block-size budgets across all published guides in `PUBLIC_DOCS`, replaces legacy benchmark/plugin directories with a self-hosted E2E campaign smoke workflow, and upgrades `cross-spawn` to `7.1.2` (#1111, #1116).
+
+### 中文
+
+正式版。自 0.6.1 以来的变化：
+
+- **Google AI Ultra OAuth 登录与 Antigravity CLI（`--agent agy`）ACP 支持：**新增 `google-ai-ultra` OAuth 服务商（支持 `fmbot-pbt auth login google-ai-ultra`、`fmbot-pbt setup` 与交互界面 `/login`），内置本地回调与无头手动粘贴 PKCE 登录、令牌自动刷新及企业代理支持（#1110）。`--engine acp` 新增 `--agent agy`（未安装 Claude 系客户端时自动探测 `agy`），通过 Google Antigravity CLI 运行无人值守测试并复用相同的拦截、引导与 MCP 记录工具（#1112）。
+- **宿主技能更名为 `pbt-test` 并支持 Antigravity：**`fmbot-pbt skill-install` 与 `skill-uninstall` 安装的技能统一更名为 `pbt-test`（安装/卸载时自动清理旧 `pi-pbt-dev` 目录），优先使用 `FMBOT_PBT_BIN`，并在 `claude`、`opencode`、`codex`、`all` 之外新增 `--host agy`（安装至 `~/.agents/skills/pbt-test` 或 `<仓库>/.agents/skills/pbt-test`）（#1116）。
+- **状态机方法簇门禁与 C/C++ FuzzTest / `ohos_fuzztest` 按需支持：**基于 `SYMBOL_INDEX.json` 识别共享状态的生命周期/容器方法簇，要求每簇至少设计一条 `state_machine` 性质（或附源码依据登记 `stateful_exempt`），并在 RapidCheck 之外支持按需选用 Google FuzzTest（`FUZZ_TEST`）与 OpenHarmony `ohos_fuzztest` / `host_product` GTest 托管 libFuzzer（#1107、#1108）。修复 >=32 KiB 源文件的 `tree-sitter` 解析截断、合并跨 `include/` 与 `src/` 的状态机方法簇，并支持在可达性校验中检索 OpenHarmony 工作区调用方（#1109）。
+- **ArkTS 套件批量核验与基于终态回执的整套复现命令：**支持在不扩大 `--func` / `--test-class` 选择范围的前提下批量核验 ArkTS Hypium 测试套件（#1097），从最终部署通过的 HAP 回执推导 `report.json`、`REPORT.md` 与 `REPORT.html` 中的 `reproduction.finalSuites` 整套复现命令并自动撤回失效命令（#1104），同时将 PandaCheck 一致性测试夹具与随包发布的技能文件解耦（#1096）。
+- **全量公开文档门禁与依赖更新：**将 `PUBLIC_DOCS` 中全部用户文档纳入行数、字符数与段落体积门禁，移除旧基准与插件目录并替换为自托管 E2E 测试任务看护工作流，同时将 `cross-spawn` 升级至 `7.1.2`（#1111、#1116）。
+
 ## 0.6.1 - 2026-11-30
 
 ### English

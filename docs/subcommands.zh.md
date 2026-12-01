@@ -17,7 +17,7 @@
 | `fmbot-pbt finalize` | 不调用模型，校验并渲染已有的测试结果 |
 | `fmbot-pbt scan` / `fmbot-pbt coverage` | 列出函数 / 汇总测试进度，不调用模型 |
 | `fmbot-pbt dashboard` / `fmbot-pbt setup` | 本机网页面板 / 交互式模型配置 |
-| `fmbot-pbt skill-install` | 给 coding agent 安装 `pi-pbt-dev` skill |
+| `fmbot-pbt skill-install` | 给 coding agent 安装 `pbt-test` skill |
 | `fmbot-pbt kea` | HarmonyOS 真机界面测试（实验性），见 [Kea 指南](kea.zh.md) |
 
 通用参数：`--help` / `-h`（或 `fmbot-pbt help <命令>`）查看用法；`--lang zh` 输出中文；`--effort quick|standard|thorough` 选择[测试深度](#测试深度)；`--time-budget 60m` 设定硬时间上限；`--provider`、`--model`、`--worker-model`、`--thinking` 选择模型；`--target <目录或文件>` 指定被测代码；`--out <目录>` 指定输出目录。不按单个函数筛选时请省略 `--func`。
@@ -61,7 +61,7 @@ fmbot-pbt build-run --build-cmd "<command>" [--build-dir <dir>] [--target <dir|f
   [--provider <p>] [--model <m>] [--worker-model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
 ```
 
-先运行你的构建命令，成功后再测试；`--engine acp` 改用 [Claude Code 或 codeagent](acp.zh.md) 运行。
+先运行你的构建命令，成功后再测试；`--engine acp` 改用 [Claude Code、codeagent 或 Antigravity CLI](acp.zh.md) 运行。
 
 | 输入 | 参数 | 说明 |
 |---|---|---|
@@ -164,7 +164,8 @@ fmbot-pbt watch [--target <dir|file>] [--base <rev>] [--spec <file>]... [--inter
 | `fmbot-pbt scan [--dir <路径>] [--out <目录>] [--lang <语言>]` | 列出函数并写入 `FUNCTION_INDEX.md`（单模块通过 `--dir` 指定源码目录）；路径缺失或 `rg` 扫描不完整时退出 `1`，见[覆盖率跟踪](coverage-tracking.md) |
 | `fmbot-pbt coverage [--list \| --json] [--diff <sha>]` | 汇总 `pbt-out/` 中的测试进度；指定提交时逐文件统计匹配的定义，无法匹配时计入该文件的索引函数 |
 | `fmbot-pbt dashboard [--port 8000]` / `fmbot-pbt setup` | 本机网页面板 / 交互式配置 `~/.pi-pbt/agent/` 下的密钥与默认模型 |
-| `fmbot-pbt skill-install [--host <agent>] [--dir <path>] [--force]` | 安装 `pi-pbt-dev` skill，见 [skill 指南](skill-pi-pbt-dev.zh.md) |
+| `fmbot-pbt auth login <provider> [--no-browser]` / `logout <provider>` | 登录 OAuth 服务商（如 `google-ai-ultra`，支持远程 SSH 粘贴浏览器跳转地址）或移除 `~/.pi-pbt/agent/auth.json` 中的凭据 |
+| `fmbot-pbt skill-install [--host <agent>] [--dir <path>] [--force]` | 安装 `pbt-test` skill，见 [skill 指南](skill-pbt-test.zh.md) |
 
 ## 恢复与离线收尾
 
@@ -205,5 +206,5 @@ fmbot-pbt watch [--target <dir|file>] [--base <rev>] [--spec <file>]... [--inter
 | `PBT_OH_WORKSPACE` | OpenHarmony 源码树位置；在源码树内运行时自动识别 |
 | `PBT_PHASE_MODELS` / `PBT_DESIGN_THINKING` | 按阶段指定模型，如 `{"plan":"anthropic/claude-opus-5-5"}` / 扫描和设计性质阶段的思考等级（默认 `xhigh`，`keep` 沿用会话等级） |
 | `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL` | 硬时间预算（如 `60m`、`1h`），自动预留收尾时间 / 只读扫描与复核子代理使用的独立模型 |
-| `PBT_MCP_MAX_CONCURRENT` | MCP 同时运行的测试数，默认 1 |
-| `PI_PBT_RUNS_DIR` | MCP 结果目录，默认 `~/.pi-pbt/runs` |
+| `PBT_GOOGLE_AI_ULTRA_CLIENT_ID` / `PBT_GOOGLE_AI_ULTRA_CLIENT_SECRET` | `google-ai-ultra` 使用的自定义 Google OAuth 桌面客户端 ID 与密钥（须同时设置；默认使用内置客户端） |
+| `PBT_MCP_MAX_CONCURRENT` / `PI_PBT_RUNS_DIR` | MCP 同时运行的测试数（默认 1） / MCP 结果目录（默认 `~/.pi-pbt/runs`） |

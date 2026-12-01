@@ -42,8 +42,8 @@ fmbot-pbt 有三种用法：
 
 要在会话中测试某个提交或 MR，改用 `/skill:pbt-hook-run` 并给出 `hook-run` 的参数，见[会话中的 skill](subcommands.zh.md#会话中的-skill)。
 
-也可在终端直接运行同一流程。在宿主 agent 中先执行一次 `fmbot-pbt skill-install`，Claude Code 用 `/pi-pbt-dev`、
-Codex 用 `$pi-pbt-dev` 显式调用 skill，让它执行这条命令：
+也可在终端直接运行同一流程。在宿主 agent 中先执行一次 `fmbot-pbt skill-install`，Claude Code / Antigravity 用 `/pbt-test`、
+Codex 用 `$pbt-test` 显式调用 skill，让它执行这条命令：
 
 ```bash
 fmbot-pbt build-run --build-dir /path/to/project \

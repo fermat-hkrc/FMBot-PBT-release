@@ -40,7 +40,7 @@ Windows：在 PowerShell 中运行 `Get-FileHash .\fmbot-pbt-windows-x64.tar.xz 
 
 ## 3. 配置模型
 
-在尚未配置模型的交互式终端启动 `fmbot-pbt` 时会自动打开配置向导，也可随时运行 `fmbot-pbt setup`（TUI 会话内输入 `/setup` 可打开内置的 `pi-setup` 配置面板）。已有可用的 Claude Code 或 codeagent 时，可跳过模型配置，直接[用 ACP agent 运行](acp.zh.md)。
+在尚未配置模型的交互式终端启动 `fmbot-pbt` 时会自动打开配置向导，也可随时运行 `fmbot-pbt setup`（TUI 会话内输入 `/setup` 可打开内置的 `pi-setup` 配置面板）。使用 Google AI Ultra 订阅时，运行 `fmbot-pbt auth login google-ai-ultra` 或在 `fmbot-pbt setup` 中选择（远程 SSH 主机按提示粘贴浏览器跳转后的完整地址）。已有可用的 Claude Code、codeagent 或 Antigravity CLI 时，可跳过模型配置，直接[用 ACP agent 运行](acp.zh.md)。
 
 如需手动配置 `~/.pi-pbt/agent/models.json`（以标准 `/v1/chat/completions` 接口的 GLM-5.3 为例，已有文件时合并）：
 
@@ -91,7 +91,7 @@ HTTPS 默认使用系统与内置证书，并对华为及官方依赖源启用[�
 
 下载新版本压缩包，按第 2 节重新安装。`~/.pi-pbt/agent/` 中的配置会保留。
 
-如果装过供 coding agent 使用的 `pi-pbt-dev` skill，升级后按原来的安装方式刷新：
+如果装过供 coding agent 使用的 `pbt-test` skill，升级后按原来的安装方式刷新：
 
 ```bash
 fmbot-pbt skill-install --force                        # 自动检测到的 agent

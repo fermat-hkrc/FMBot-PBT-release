@@ -8,11 +8,8 @@ model before copying token limits.
 
 ## 1. Channel-specific limits
 
-Source checked on 2026-09-16: CLIProxyAPI commit
-[`8335eac`](https://github.com/router-for-me/CLIProxyAPI/commit/8335eac731946bd4eff18f500653f93736df53d6),
-[active Devin registry](https://github.com/router-for-me/CLIProxyAPI/blob/8335eac731946bd4eff18f500653f93736df53d6/internal/registry/models/devin_models.json#L64-L189).
-The loader prefixes IDs with `devin/`; if your deployment defines aliases, use
-its actual `/v1/models` IDs.
+Source checked on 2026-09-16: CLIProxyAPI commit [`8335eac`](https://github.com/router-for-me/CLIProxyAPI/commit/8335eac731946bd4eff18f500653f93736df53d6) ([active Devin registry](https://github.com/router-for-me/CLIProxyAPI/blob/8335eac731946bd4eff18f500653f93736df53d6/internal/registry/models/devin_models.json#L64-L189)).
+The loader prefixes IDs with `devin/`; if your deployment defines aliases, use its actual `/v1/models` IDs.
 
 | Channel model ID | `contextWindow` | Registry maximum output tokens | Example `maxTokens` |
 |---|---:|---:|---:|
@@ -23,34 +20,19 @@ its actual `/v1/models` IDs.
 | `devin/deepseek-v4-1-flash` | 1048576 | 128000 | 16384 |
 | `devin/deepseek-v4-pro` | 1048576 | 128000 | 16384 |
 
-The GLM-5.2 route above is registered as **200000**, even if a direct vendor
-endpoint advertises 1M. Do not transfer limits between routes just because the
-model display names match. Older proxies, aliases and enterprise policies may
-impose lower limits. `/v1/models` confirms IDs but may omit token metadata;
-check the registry/configuration of that same deployment. Test fixtures and
-other models' defaults are not specifications.
+The GLM-5.2 route above is registered as **200000**, even if a direct vendor endpoint advertises 1M.
+Do not transfer limits between routes just because model display names match; check the registry and configuration of your deployment.
 
 ## 2. Context window versus output budget
 
-- `contextWindow` is the route's context capacity. It informs history budgeting
-  and automatic compaction; exaggerating it can delay compaction beyond the
-  service's actual capacity.
-- `maxTokens` is the **default requested output budget** in pi 0.85.1's ordinary
-  agent path, not just descriptive metadata. The SDK further reduces it when
-  the remaining context is smaller. Never set it above the route's output cap
-  or confuse it with the context window.
-- **16384** here is a starting output budget, not a claim that the route only
-  supports 16384. Increase it within the registered limit when needed for long
-  reasoning/answers, watching cost, latency and `length` truncations. Tool runs
-  need not request the maximum output on every call.
+- `contextWindow` is the route's context capacity for history budgeting and compaction; overstating it delays compaction past actual service capacity.
+- `maxTokens` is the **default requested output budget** (further capped by remaining context); never set it above the route's output cap or confuse it with `contextWindow`.
+- **16384** is a starting output budget; raise it within the registered limit when long reasoning or answers need more output.
 
 ## 3. Example models.json
 
-Prerequisites: CLIProxyAPI has working Devin credentials and its `/v1/models`
-lists both IDs below. Port `8317` is the local example; replace `baseUrl` for
-an enterprise gateway. Use the **proxy access key**, not an unconfigured vendor
-key. Save this to `~/.pi-pbt/agent/models.json`; merge `providers` into an existing
-file rather than overwriting other models.
+Prerequisites: CLIProxyAPI has working Devin credentials and `/v1/models` lists both IDs below.
+Replace `baseUrl` for an enterprise gateway, use the **proxy access key**, and merge `providers` into `~/.pi-pbt/agent/models.json`.
 
 ```json
 {
@@ -107,11 +89,8 @@ file rather than overwriting other models.
 }
 ```
 
-This route translates OpenAI Chat Completions into Devin requests:
-`reasoning_effort` selects thinking level, `max_completion_tokens` (or
-`max_tokens`) supplies the output budget, and function tools are forwarded.
-Use `thinkingFormat: "openai"` here, **not** a direct ZAI/DeepSeek `thinking`
-object. Change compatibility fields only for a route that actually supports them.
+This route translates OpenAI Chat Completions into Devin requests (`reasoning_effort`, `max_completion_tokens`, and function tools).
+Use `thinkingFormat: "openai"`, **not** a direct ZAI/DeepSeek `thinking` object.
 
 ```bash
 export CLIPROXY_API_KEY='your-proxy-access-key'

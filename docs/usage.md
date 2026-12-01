@@ -44,8 +44,8 @@ or `thorough` explicitly; see [depth](subcommands.md#depth).
 To test a commit or a merge request in the session, use `/skill:pbt-hook-run` with the `hook-run` arguments; see
 [skills in a session](subcommands.md#skills-in-a-session).
 
-The terminal equivalent is below. For a host agent, run `fmbot-pbt skill-install` once, then invoke `/pi-pbt-dev` in
-Claude Code or `$pi-pbt-dev` in Codex to execute it:
+The terminal equivalent is below. For a host agent, run `fmbot-pbt skill-install` once, then invoke `/pbt-test` in
+Claude Code / Antigravity or `$pbt-test` in Codex to execute it:
 
 ```bash
 fmbot-pbt build-run --build-dir /path/to/project \

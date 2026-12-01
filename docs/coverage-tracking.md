@@ -5,10 +5,9 @@ fmbot-pbt 有两类不同的“覆盖率”，不能混为一谈：
 1. **PBT 覆盖登记**：`FUNCTION_INDEX.md` 列出启发式扫描到的函数，`COVERAGE.md`
    记录 campaign 声称已为哪些函数写过并运行过性质测试；`fmbot-pbt coverage` 根据这两份
    Markdown 台账做汇总。这是测试进度登记，不是编译器或运行器测出的真实执行覆盖率。
-2. **代码覆盖率（execution evidence，执行证据）**：可用工具链会对 campaign 自己的
-   构建和测试做插桩，产出 `pbt-out/code-coverage/` 下的原生 HTML 报表，并把
-   `COVERAGE.md` 的声明与实际执行过的符号交叉核对。安装、工具链和开关见
-   [安装指南的代码覆盖率章节](subcommands.zh.md#环境变量)。
+2. **代码覆盖率（execution evidence，执行证据）**：可用工具链对构建与测试做插桩，产出
+   `pbt-out/code-coverage/` 原生 HTML 报表，并将 `COVERAGE.md` 声明与实际执行符号交叉核对。
+   工具链与开关见[安装指南的代码覆盖率章节](subcommands.zh.md#环境变量)。
 
 本页主要解释第一类台账及其命令。命令总览见
 [`scan` / `coverage`](subcommands.zh.md#其他命令)。
@@ -70,11 +69,9 @@ fmbot-pbt coverage --diff <sha> --project-dir .
 可用选项还包括 `--module <name>`（按 registry 的 module 字段筛选输出）；`--list` 与
 `--json` 互斥。
 
-`--diff` 先解析 `<sha>^..<sha>` patch 中的新增行，尝试识别 C/C++、Python、Rust、Go
-函数定义。对每个改动文件分别确定范围：若有可计入的函数定义，则按路径和函数名筛选；
-否则纳入该文件中的所有索引函数。例如，一处新增定义不会遮住另一文件中只修改函数体的候选。
-所以 diff 段是启发式的登记表视图，不能笼统称为“实际被修改函数”的精确集合，也不是
-行覆盖率或分支覆盖率。
+`--diff` 解析 `<sha>^..<sha>` 新增行以识别 C/C++、Python、Rust、Go 函数定义，并按文件确定范围：
+若有新增定义则按路径与函数名筛选，否则纳入该文件的所有索引函数。该段落是启发式台账视图，不是精确被改函数集合，
+也不是行/分支覆盖率。
 
 ---
 
@@ -154,10 +151,9 @@ agent 也可能写它。`fmbot-pbt coverage` 在找不到 `COVERAGE.md` 时会�
 
 计数口径（避免报告内部自相矛盾）：
 
-- 存在 `FUNCTION_INDEX.md` 时，`PBT candidates` 一律取索引自己的候选数，
-  `Tested (of PBT candidates)` 的分子是“索引候选中被台账标为 covered 的函数数”
-  （按函数名 + 路径后缀匹配连接索引、SCAN、COVERAGE 三处的不同写法），
-  分子分母同源，永不超过 100%；台账里出现索引外的函数不会抬高任何分母为索引数的指标。
+- 存在 `FUNCTION_INDEX.md` 时，`PBT candidates` 取索引候选数，`Tested (of PBT candidates)`
+  取其中被标为 covered 的函数数（按函数名 + 路径后缀关联索引、SCAN、COVERAGE），永不超过 100%，
+  索引外的函数不计入该分母。
 - 一行 COVERAGE.md 聚合多个函数（如 `Foo, Bar, Baz`）时，每个函数都计入 tested。
 - 空白 Module 会回填：优先取 SCAN 中同函数的模块名，否则取文件 dirname；
   中文 Oracle 名（往返/差分/幂等/状态机/不变量/负例…）会归类到对应英文类型。
@@ -256,10 +252,8 @@ agent 也可能写它。`fmbot-pbt coverage` 在找不到 `COVERAGE.md` 时会�
 
 - 同一提交可以同时包含按定义匹配的文件和按整个文件计入的文件。后者是估算范围，
   也可能包含未修改的索引函数。
-- `PBT candidates (changed)` / `Tested` / `Test gaps` 同口径：存在函数索引时，分子分母都是
-  范围内**索引候选**（函数名 + 对齐后的文件路径连接台账登记，聚合单元格逐函数展开）；
-  diff 新增且索引未收编的函数经 extraEntries 进入同一分母。无索引时双取 registry 登记行。
-  都不是运行时命中数。
+- `PBT candidates (changed)` / `Tested` / `Test gaps` 同口径：有索引时分子分母均为范围内索引候选
+  （diff 新增且未入索引的函数并入同一分母）；无索引时取登记表行，均非运行时命中数。
 
 JSON 模式也支持 `--json --diff <sha>`：
 ```json

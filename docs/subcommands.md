@@ -17,7 +17,7 @@
 | `fmbot-pbt finalize` | validate and render existing results without a model call |
 | `fmbot-pbt scan` / `fmbot-pbt coverage` | list functions / summarize test progress, no model call |
 | `fmbot-pbt dashboard` / `fmbot-pbt setup` | local web dashboard / interactive model setup |
-| `fmbot-pbt skill-install` | install the `pi-pbt-dev` skill for a coding agent |
+| `fmbot-pbt skill-install` | install the `pbt-test` skill for a coding agent |
 | `fmbot-pbt kea` | HarmonyOS on-device UI testing (experimental); see the [Kea guide](kea.md) |
 
 Common flags: `--help` / `-h` (or `fmbot-pbt help <command>`) for usage; `--lang zh` for Chinese output; `--effort quick|standard|thorough` for [test depth](#depth); `--time-budget 60m` for a hard time cap; `--provider`, `--model`, `--worker-model`, `--thinking` to choose models; `--target <dir|file>` for the code under test; `--out <dir>` for the output directory. Omit `--func` unless filtering to a single function.
@@ -61,7 +61,7 @@ fmbot-pbt build-run --build-cmd "<command>" [--build-dir <dir>] [--target <dir|f
   [--provider <p>] [--model <m>] [--worker-model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
 ```
 
-Runs your build command first and tests only if it succeeds; `--engine acp` runs in [Claude Code or codeagent](acp.md).
+Runs your build command first and tests only if it succeeds; `--engine acp` runs in [Claude Code, codeagent, or Antigravity CLI](acp.md).
 
 | Input | Flag | Meaning |
 |---|---|---|
@@ -163,7 +163,8 @@ Differences from the commands: the session keeps its working directory; `--mode 
 | `fmbot-pbt scan [--dir <path>] [--out <dir>] [--lang <language>]` | list functions into `FUNCTION_INDEX.md` (pass a module's source directory via `--dir`); exits `1` on missing paths or incomplete `rg` scans. See [coverage tracking](coverage-tracking.md) |
 | `fmbot-pbt coverage [--list \| --json] [--diff <sha>]` | summarize test progress in `pbt-out/`; for a commit, count matched definitions or fall back to indexed functions in that file |
 | `fmbot-pbt dashboard [--port 8000]` / `fmbot-pbt setup` | local web dashboard / interactive wizard writing credentials and defaults to `~/.pi-pbt/agent/` |
-| `fmbot-pbt skill-install [--host <agent>] [--dir <path>] [--force]` | install the `pi-pbt-dev` skill; see the [skill guide](skill-pi-pbt-dev.md) |
+| `fmbot-pbt auth login <provider> [--no-browser]` / `logout <provider>` | sign in to an OAuth provider (such as `google-ai-ultra`, supporting pasted redirect URLs over SSH) or remove stored credentials in `~/.pi-pbt/agent/auth.json` |
+| `fmbot-pbt skill-install [--host <agent>] [--dir <path>] [--force]` | install the `pbt-test` skill; see the [skill guide](skill-pbt-test.md) |
 
 ## Resume and offline completion
 
@@ -204,5 +205,5 @@ Model routing, design thinking, compaction and managed-run status share phase in
 | `PBT_OH_WORKSPACE` | the OpenHarmony source tree; detected automatically when run inside it |
 | `PBT_PHASE_MODELS` / `PBT_DESIGN_THINKING` | model per phase, e.g. `{"plan":"anthropic/claude-opus-5-5"}` / Scan and Plan thinking level (default `xhigh`, `keep` keeps session level) |
 | `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL` | hard wall-clock budget (e.g. `60m`, `1h`) with a close-out reserve / model for read-only scan and review subagents |
-| `PBT_MCP_MAX_CONCURRENT` | MCP tests running at once, default 1 |
-| `PI_PBT_RUNS_DIR` | MCP results directory, default `~/.pi-pbt/runs` |
+| `PBT_GOOGLE_AI_ULTRA_CLIENT_ID` / `PBT_GOOGLE_AI_ULTRA_CLIENT_SECRET` | custom Google OAuth Desktop-app client ID and secret for `google-ai-ultra` (set both together; defaults to the built-in client) |
+| `PBT_MCP_MAX_CONCURRENT` / `PI_PBT_RUNS_DIR` | MCP tests running at once (default 1) / MCP results directory (default `~/.pi-pbt/runs`) |

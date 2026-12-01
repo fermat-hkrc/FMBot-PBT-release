@@ -40,7 +40,7 @@ Windows: compare `Get-FileHash .\fmbot-pbt-windows-x64.tar.xz -Algorithm SHA256`
 
 ## 3. Configure a model
 
-In an interactive terminal with no configured model, `fmbot-pbt` opens a setup wizard automatically, or run `fmbot-pbt setup` anytime (in a TUI session, `/setup` opens the bundled `pi-setup` dialog). If you already have a working Claude Code or codeagent, you can skip model setup and [run with it over ACP](acp.md).
+In an interactive terminal with no configured model, `fmbot-pbt` opens a setup wizard automatically, or run `fmbot-pbt setup` anytime (in a TUI session, `/setup` opens the bundled `pi-setup` dialog). For a Google AI Ultra subscription, run `fmbot-pbt auth login google-ai-ultra` (or select it in `fmbot-pbt setup`; over remote SSH, paste the browser's final redirect URL when prompted). If you already have a working Claude Code, codeagent, or Antigravity CLI, you can skip model setup and [run with it over ACP](acp.md).
 
 To configure `~/.pi-pbt/agent/models.json` manually (for example GLM-5.3 over `/v1/chat/completions`, merged with any existing file):
 
@@ -91,7 +91,7 @@ Interactive testing and CI gates: [usage guide](usage.md). HarmonyOS apps: compl
 
 Download the new archive and install it as in section 2. Your configuration in `~/.pi-pbt/agent/` is kept.
 
-If you installed the `pi-pbt-dev` skill for a coding agent, refresh it the way you installed it:
+If you installed the `pbt-test` skill for a coding agent, refresh it the way you installed it:
 
 ```bash
 fmbot-pbt skill-install --force                        # agents detected automatically

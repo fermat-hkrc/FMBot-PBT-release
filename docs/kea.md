@@ -2,10 +2,9 @@
 
 [中文版 / Chinese version](kea.zh.md) · [Back to installation](installation.md)
 
-`fmbot-pbt kea` is an **experimental** mode for testing an already installed
-HarmonyOS app on a USB-connected phone. It treats the app as a black box and
-drives the Kea2 engine over `hdc`: Kea2 explores the GUI while checking
-properties that must hold whatever the user does, and reports crashes, ANRs, and
+`fmbot-pbt kea` is an **experimental** mode for testing an installed HarmonyOS
+app on a USB-connected phone. It treats the app as a black box over `hdc`: Kea2
+explores the GUI while checking properties, reporting crashes, ANRs, and
 property violations.
 
 ## Prerequisites
@@ -78,17 +77,15 @@ pbt-out/
     REPORT.md        human Kea verdict, including crash/ANR and infra-flake/tarpit notes
 ```
 
-`LAST_RUN.json` is the machine-readable execution summary for this Kea mode. A
-separate source-code PBT campaign writes `report.json`: its validated schema
-links source properties, bugs, build evidence, and exact reproduction commands,
-and `hook-run` uses it as a CI gate. Kea's workflow does **not** specify that
-source report. **Current experimental limitation:** the CLI nevertheless shares
-hook-run's final report gate, so it can exit `2` for missing/invalid `report.json`
-even after producing GUI results. Do not use this exit code alone as a reliable
-GUI verdict, and do not fabricate a source report to satisfy it.
-For Kea, inspect `LAST_RUN.json` together with its `REPORT.md` and Kea2 result
-files. With `stamp_runs: false`, the same entries are written directly under the
-configured `out` directory and no stamped `runs/...` directory is created.
+`LAST_RUN.json` is the machine-readable execution summary for Kea mode. Unlike
+source-code PBT campaigns, Kea's workflow does **not** specify `report.json`.
+With `stamp_runs: false`, entries are written directly under `out` without a
+stamped `runs/...` subdirectory.
+
+**Current experimental limitation:** the CLI still shares `hook-run`'s final
+report gate, so it can exit `2` for missing `report.json` after producing GUI
+results. Inspect `LAST_RUN.json`, `REPORT.md`, and Kea2 result files rather than
+relying on exit code `2` alone, and do not fabricate a source report.
 
 A missing config file, a config without `package:`, or missing decompile signals
 stop launch with an explanatory message and exit code `1`, before the phone is
