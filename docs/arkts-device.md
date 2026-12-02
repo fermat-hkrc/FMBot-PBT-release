@@ -38,14 +38,14 @@ fmbot-pbt arkts-test --class DisplayPbt --hap app-signed.hap --test-hap entry-oh
 ### When preflight prepares the test build
 
 - **Normalized OHM URLs.** Pass your working product build command; preflight stages a private `ohosTest` build with `useNormalizedOHMUrl: true` and `PandaCheck.har` only when needed.
-- **After editing tests.** Re-run the verified test build command so fresh inputs are packaged; verification checks SHA-256 content hashes rather than timestamps.
+- **After editing tests.** Run the printed test build, sign unsigned output with `arkts-sign`, then run the registered cases. With a no-op product gate (`--build-cmd true`), the report records the build that produced the tested HAP, not `true`. A readiness probe is not a property run.
 - **Isolated test SDK.** With `--isolate --isolate-test-sdk`, preflight verifies `ets/modules.abc` linkage before installing; signing or install failures stop the run before testing.
 
 ## Filing failures and close-out
 
 Record the failing property first, then call `record_bug` with app-facing caller evidence (including Windows paths, UI callbacks, or `@Entry`/`@Component` builders that invoke the target) and independent contract evidence.
 
-Device failures correlated to the run are retained automatically and must be triaged (`deviceObservationIds`) rather than silently retired.
+Link the case’s `deviceObservationIds` when filing a device failure. The bug replay uses the signed app and test HAPs that ran that case; keep both files. If a later rebuild fails, record its command as a build failure. Earlier case results still need their own receipts.
 
 If an agent session is interrupted, resume with `fmbot-pbt resume --out <out>`, or complete offline once receipts are ready via `fmbot-pbt finalize --out <out>` ([details](subcommands.md#resume-and-offline-completion)).
 
@@ -57,10 +57,12 @@ fmbot-pbt arkts-sign app-unsigned.hap app-signed.hap --bundle com.example.app --
 ```
 
 `--sign-profile normal` (default) selects `normal`/`hos_normal_app`; `--sign-profile system` selects `system_basic`/`hos_system_app` (legacy `--sign-apl` and `--sign-feature` exit `2`).
+When signing a campaign build in a new shell, set `PBT_OUT_DIR` to the campaign's `--out` directory so `arkts-sign` carries the build evidence to the signed bytes.
+
 Local signing merges requested permissions, existing ACLs, and repeatable `--acl` entries into the SDK debug profile without modifying SUT scripts.
 
 The target device must trust the SDK debug certificate; error `202` indicates a device, certificate, ACL, or system-SDK mismatch.
-SDK lookup checks `--sdk`, `local.properties` (`sdk.dir`), `DEVECO_SDK_HOME`, and standard DevEco paths; Java uses `JAVA`, DevEco `jbr`, or `PATH`.
+SDK lookup checks `--sdk`, `local.properties` (`sdk.dir`), `DEVECO_SDK_HOME`, and standard DevEco paths; Java uses `JAVA`, DevEco `jbr`, or `PATH`; with `HDC` unset and no `hdc` on `PATH`, the resolved SDK's `toolchains` hdc is detected and logged.
 
 ## Device results
 
@@ -90,7 +92,7 @@ If an aggregate summary exceeds named case completions, `result.json` records `n
 ### Automatic missing-case and stall recovery
 
 - `--recover-missing-cases` (with optional `--recover-max-cases N`, default `3`) lets headless `build-run` sequentially run missing named `Suite#case` selectors at close-out when `--hap` and `--test-hap` were recorded.
-- `--recover-stalled-run` (paired with `--recover-missing-cases`) authorizes one superseding run when the latest receipt stalled with no failure and an idle target bundle; three consecutive stalls pause recovery on that device.
+- `--recover-stalled-run` (paired with `--recover-missing-cases`) authorizes one superseding run when the latest receipt stalled with no failure and an idle target bundle. Three consecutive stalls with no activity beyond runner startup pause unattended launches on that target. Check the device before resuming manually.
 
 ### Recovery after test edits
 
@@ -120,4 +122,5 @@ fmbot-pbt arkts-test --hap app-signed.hap --test-hap test-signed.hap --target DE
 ```
 
 Supplying `--hap` or `--test-hap` executes existing signed archives byte-for-byte without building, signing, calling a model, or generating properties (incompatible with `--isolate`).
+Pre-signed execution skips toolchain discovery entirely, so a machine with neither `HDC` exported nor `hdc` on `PATH` must export `HDC` itself.
 Exit status is `0`, `1`, or `2` from `<out>/device-run/<run-id>/result.json`; omit archive flags on `build-run` when starting a normal source campaign.

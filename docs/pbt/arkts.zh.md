@@ -19,7 +19,7 @@
 
 依据 OpenHarmony 教程 [Introduction to ArkTS](https://github.com/openharmony/docs/blob/f41b9345badd47c7ab0c263344cd7f4b5a549afb/en/application-dev/quick-start/introduction-to-arkts.md) 的提交 `f41b9345badd47c7ab0c263344cd7f4b5a549afb` 统计。
 
-这份 34 项清单中，**28 项已支持，2 项部分支持，4 项不支持**（`@Sendable` 不在该教程内，统一记为 `retired`）。
+这份 34 项清单中，**29 项已支持，2 项部分支持，3 项不支持**（`@Sendable` 不在该教程内，统一记为 `retired`）。
 已支持表示 `passing` / `failing` 可使用该形态且收尾门禁会校验它。部分支持表示该教程标题下只有一部分形态能抽取或必须捕获。不支持表示诚实收尾为 `retired`。
 
 | 教程特性 | fmbot-pbt | 含义 |
@@ -28,7 +28,7 @@
 | `bigint` | 已支持 | `bigint()`（`integer()` 不是 `bigint`）。 |
 | `boolean` | 已支持 | `boolean()`。 |
 | `string` | 已支持 | `string()`。 |
-| `Object` | 部分支持 | 裸 `Object` 参数用三个带类型的 `unionCase` 抽取 `string`、有限 `number` 和 `string[]`；不合成任意 SDK 类。 |
+| `Object` | 已支持 | 必选 `Object` 参数用三个带类型的 `unionCase` 抽取 `string`、有限 `number` 和 `string[]`。必选小写 `object` 参数用 `array(integer())` 抽取 `number[]`，包括 `[]` 在内均原样传入。别名使用相同配方；不生成任意 SDK 对象。 |
 | `number` / `string` / `boolean` 的数组 | 已支持 | `array(integer())`、`array(string())` 或 `array(boolean())`；字段袋数组用 `array(recordOf(...), { minLength: 1 })`，品牌 `ImageItem[]` 传 `[]` / `constant([])`。 |
 | `enum` | 已支持 | 同文件或相对导入一跳的枚举，用 `constantFrom` 列出全部成员。 |
 | 联合 | 已支持 | class、原语、Date 与 nullish 联合使用带类型的 `unionOf` / `unionCase` 分臂收缩；旧 `oneof` 仅用于没有 `unionOf` 的测试文件。 |
@@ -41,8 +41,8 @@
 | 带字段的 class 或 `struct` | 已支持 | 每次新建构造实例或赋满公开字段，具备完整组件显示与收缩（`record` 支持数值 XY/WH/LTRB）。 |
 | `static` 字段或方法 | 已支持 | 公开标量 `Class.method(drawn)`，以及同一回调内写入再读取的公开标量静态字段（`readonly` 字段只读）。 |
 | getter / setter | 已支持 | `Person4.age`、单侧 getter/setter 及 `Date` 访问器，在新建真实实例上观察后态并捕获异常。 |
-| 继承、`super`、抽象类 | 部分支持 | 支持通过基类参数直接分派重写方法，具体子类须在源码中定义且构造器接收单标量参数。 |
-| `private` / `protected` 字段 | 不支持 | 不得修改 `--target` 暴露私有成员。 |
+| 继承、`super`、抽象类 | 部分支持 | 每次构造源码中的具体子类，通过基类参数调用方法。已验证 `super(p)`；`super(side, side)` 的两个维度均为传入的边长；`super(h, w)` 保留高宽顺序，重写方法在 `super.draw()` 的结果上追加自己的颜色。双参数转发检查完整的返回字符串，不以面积或无返回值的绘图操作为证。 |
+| `private` / `protected` 字段 | 部分支持 | 用抽取的数值构造新实例，验证公开无参方法的返回值是否等于一个参与计算的抽取值，或两个抽取值的和、差、积（API 26 上的 `RectangleSize.area()`）。直接访问字段、编写测试子类或修改 `--target` 均不算覆盖。 |
 | 对象字面量 | 已支持 | 源码解析出的 interface 与公开纯数据类支持上下文字面量及 `recordOf(generate, show, shrink)`，逐字段显示并单字段收缩。 |
 | `Record<K, V>` | 已支持 | 字符串键用 `dictionary(string(), values)`，数字键用 `numericDictionary(integer(), values)`（默认上限 `4`），支持碰撞安全收缩。 |
 | interface | 已支持 | 行为接口使用可访问的源码 `implements` 实现类及完整状态配方；纯字段袋使用对象字面量配方。 |
@@ -82,6 +82,7 @@ const keys = recordOf(
   ]);
 ```
 
+- **小写 `object` 夹具：** 在 API 26 上，82 个空数组和 430 个非空数组传入了未经修改的 `f(x: object)`。故意失败的“编码总为空数组”性质将 `[1]` 收缩为 `[0]`，用种子 `1080` 重放仍得到 `[0]`；离线 `finalize` 已接受这些证据。
 - **默认值与 IEEE 夹具：** 未修改的 `hap_defaults_types.ets#read`（`PandaCheckDefaults.test.ets`，种子 `71001–71006`；IEEE 版本 `f46b330bbae6a81e409f0bdf442c6ffffaff6e3d`，种子 `420101–420108`，每条 `4096` 次，共 `28` 条用例）作为原工程中的可调用夹具通过验证。
 - **泛型约束夹具：** `hap_defaults_types.ets` 哈希 `a4e315f1a2df6ae0d5a75f122023b46e60cf041960873de9d2587322d246e0ca`，未修改的 `hap_constraints_types.ets#set`（哈希 `4744d65b4dcdd85381fac401dc44ef2de135a709a3d68449e2e203afc99e641e`，控制反例 `2:0`，`3375` 组边界）作为原工程中的可调用夹具通过验证。
 
@@ -147,7 +148,7 @@ fmbot-pbt build-run \
 
 ## 当前进度
 
-本节记录原生 ArkTS **PandaCheck** 的 **HAP ohosTest** 支持边界（教程清单进度 **28/2/4**）。
+本节记录原生 ArkTS **PandaCheck** 的 **HAP ohosTest** 支持边界（教程清单进度 **29/2/3**）。
 
 #### Runner / 树
 

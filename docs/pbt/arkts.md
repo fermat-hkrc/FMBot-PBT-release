@@ -19,7 +19,7 @@ Host `es2panda`/`ark` (`PBT_PANDA=1`, `PANDACHECK_RESULT`) remains supported sep
 
 Scored against the OpenHarmony [Introduction to ArkTS](https://github.com/openharmony/docs/blob/f41b9345badd47c7ab0c263344cd7f4b5a549afb/en/application-dev/quick-start/introduction-to-arkts.md) tutorial at `f41b9345badd47c7ab0c263344cd7f4b5a549afb`.
 
-**28 supported, 2 partial, 4 not supported** across the 34 tutorial items (`@Sendable` is outside this tutorial and closes as `retired`).
+**29 supported, 2 partial, 3 not supported** across the 34 tutorial items (`@Sendable` is outside this tutorial and closes as `retired`).
 Supported means a passing or failing property can use that form and close-out gates enforce it. Partial means only some forms of that tutorial heading are drawn or caught. Not supported means the honest close is `retired`.
 
 | Tutorial feature | fmbot-pbt | What that means |
@@ -28,7 +28,7 @@ Supported means a passing or failing property can use that form and close-out ga
 | `bigint` | supported | `bigint()` (`integer()` is not `bigint`). |
 | `boolean` | supported | `boolean()`. |
 | `string` | supported | `string()`. |
-| `Object` | partial | Bare `Object` draws three typed `unionCase` arms (`string`, finite `number`, `string[]`); does not synthesize arbitrary SDK classes. |
+| `Object` | supported | Required `Object` draws three typed `unionCase` arms (`string`, finite `number`, `string[]`). For required `object`, pass the `number[]` from `array(integer())` unchanged, including `[]`. Aliases use the same recipes; arbitrary SDK objects are not generated. |
 | array of `number` / `string` / `boolean` | supported | `array(integer())`, `array(string())`, or `array(boolean())`; record bags use `array(recordOf(...), { minLength: 1 })`, and branded `T[]` (`ImageItem[]`) uses `[]` / `constant([])`. |
 | `enum` | supported | `constantFrom` of every member in `--target` or one relative import hop. |
 | union | supported | Class, primitive, Date, and nullish unions use typed `unionOf` / `unionCase` with per-arm shrinking; legacy `oneof` applies only in a test file without `unionOf`. |
@@ -41,8 +41,8 @@ Supported means a passing or failing property can use that form and close-out ga
 | class or `struct` with fields | supported | Fresh constructor or public-field recipes with full component `show` and shrinking (`record` covers numeric XY/WH/LTRB shapes). |
 | `static` field or method | supported | Public static scalar methods (`Class.method(drawn)`) and read/write scalar fields (`Class.field = drawn` then read); `readonly` is read-only. |
 | getter / setter | supported | `Person4.age`, getter-only, setter-only, and `Date` accessors on fresh imported receivers with observed post-state and caught throws. |
-| inheritance, `super`, abstract class | partial | Direct method dispatch through a base parameter using a concrete source subclass with one scalar constructor parameter. |
-| `private` / `protected` field | not supported | Never edit `--target` to widen visibility. |
+| inheritance, `super`, abstract class | partial | Fresh source subclasses through a base parameter: `super(p)`; `super(side, side)` with both dimensions observed; `super(h, w)` with ordered dimensions from `super.draw()` and the override’s color. The two-slot recipe checks the complete returned string, not area or a void drawing effect. |
+| `private` / `protected` field | partial | Construct a fresh instance from numeric draws. Check a public zero-argument reader against one contributing draw or the sum, difference or product of two (`RectangleSize.area()` on API 26). Direct field access, test subclasses and edits to `--target` do not count. |
 | object literal | supported | Contextually typed literals and `recordOf(generate, show, shrink)` for source-resolved interfaces and public data classes, with per-field display and single-field shrinking. |
 | `Record<K, V>` | supported | `dictionary(string(), values)` and `numericDictionary(integer(), values)` (default cap `4`), preserving component display and collision-safe shrinking. |
 | interface | supported | Behavioral interfaces use accessible source `implements` classes with complete state recipes; pure field bags use object-literal recipes. |
@@ -82,6 +82,7 @@ const keys = recordOf(
   ]);
 ```
 
+- **Lowercase `object` fixture:** On API 26, 82 empty and 430 nonempty arrays reached the unchanged `f(x: object)`. The false “always empty” law shrank `[1]` to `[0]` and replayed `[0]` with seed `1080`; offline `finalize` accepted the evidence.
 - **Defaults and IEEE fixtures:** Unchanged `hap_defaults_types.ets#read` (SHA-256 `a4e315f1a2df6ae0d5a75f122023b46e60cf041960873de9d2587322d246e0ca`, `PandaCheckDefaults.test.ets`, seeds `71001–71006`; IEEE milestone `f46b330bbae6a81e409f0bdf442c6ffffaff6e3d`, seeds `420101–420108`, `4096` trials, `28` Hypium cases) passed as a callable fixture in the original project.
 - **Constraints fixture:** Unchanged `hap_constraints_types.ets#set` (SHA-256 `4744d65b4dcdd85381fac401dc44ef2de135a709a3d68449e2e203afc99e641e`, control shrink `2:0`, `3375` edge combinations) also passed as a callable fixture in the original project.
 
@@ -147,7 +148,7 @@ fmbot-pbt build-run \
 
 ## Current progress
 
-This section tracks the **HAP ohosTest** path with native ArkTS **PandaCheck** (**28/2/4** on the tutorial inventory above).
+This section tracks the **HAP ohosTest** path with native ArkTS **PandaCheck** (**29/2/3** on the tutorial inventory above).
 
 #### Runner / tree
 

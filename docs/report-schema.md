@@ -15,7 +15,7 @@ Campaigns never hand-write these files. Each finding is submitted via [Record to
 
 **Bidirectional bug-property link.** `bugs[].propertyId` and `properties[].bugId` must agree. A failing property without a `bugId` is untriaged and blocks completion until filed or retired with evidence.
 
-**Pasteable reproduction.** `reproduction.build`, `.run`, and `.workdir` record the actual commands and working directory, with `run` narrowed to the failing case and free of placeholders (`...`, `<placeholder>`, `TODO`). See [Reproducing a campaign](reproducing.md).
+**Pasteable reproduction.** `reproduction.build`, `.run`, and `.workdir` record the actual commands and working directory, with `run` narrowed to the failing case and free of placeholders (`...`, `<placeholder>`, `TODO`). When the test ran from a different directory than its build, `buildWorkdir` records the build directory and `workdir` remains the run directory. See [Reproducing a campaign](reproducing.md).
 
 ## Shape
 
@@ -27,7 +27,8 @@ Comments below are explanatory and do not appear in `report.json`:
   "generator": { "tool": "fmbot-pbt", "version": "0.1.17" },
   "run": {
     "date": "2026-09-14",
-    "revision": "76296ab70ebeb03798762e396289c5625eb5733a",   // the commit tested — makes the report reproducible
+    "revision": "76296ab70ebeb03798762e396289c5625eb5733a",   // base commit of the tested sources
+    "checkout": { "repository": "/srv/oh/foundation/arkui/ace_engine", "dirty": false }, // optional, observed before build-run's gate
     "repository": "/srv/oh/foundation/arkui/ace_engine",   // absolute
     "target": "frameworks/base/geometry", // module or scope under test
     "tier": "quick"                       // quick | standard | thorough
@@ -124,6 +125,7 @@ jq -r '.properties[] | select(.status == "failing") | "\(.name) — \(.counterex
 ## Validation rules
 
 - `run.tier` is `quick`, `standard`, or `thorough`; `run.revision` is a full 40- or 64-hex commit SHA.
+- `build-run` fills `run.revision` and `run.checkout` from the product worktree, not the build directory or generated isolate. `dirty` includes staged, unstaged and non-ignored untracked files. If `checkout` is absent, cleanliness is unknown. A dirty checkout needs the original edits as well as the base commit for a source replay.
 - `build.command` and `reproduction.build` may be `null` only when `build.result` is `not-applicable` (never `"N/A"`).
 - At least one property must be `passing` or `failing`, except when `build.result` is `"failure"` (`hook-run` exit `3`).
 - `passing` properties carry `counterexample: null`; `failing` properties carry a witness and link to an active `bugId` with matching `counterexample` (secondary witnesses may share `bugId`).
@@ -162,11 +164,11 @@ When Gradle XML exists for a Kotlin suite, `properties[].testCase` (`Class#metho
 
 | Tool | Writes | Filled by fmbot-pbt |
 |---|---|---|
-| `record_run` | `run`, `build` | `generator`, `schemaVersion` |
+| `record_run` | `run`, `build` | `generator`, `schemaVersion`; `revision` and `checkout` when captured by `build-run` |
 | `record_property` | Property status, `reverified`, `discrimination`, `deviceObservationIds` | Name, `formal`, oracle, function, `testFile`, `history` |
 | `record_bug` | Bug record and evidence | `formal`, `counterexample`, property `bugId`, `reportPath` |
 | `record_caveat` | Design note (or `withdraw: true` to remove) | Quote check against cited `file:line` |
 | `record_remark` | Execution or environment remark | — |
 | `record_summary` | `summary`, `modules`, `testFiles`, `reproduction`; triggers `REPORT.md` render | `totals`, `review` |
 
-In Chinese campaigns (`PBT_LANG=zh`), prose fields must be Chinese and pass typography and dictionary checks; verbatim code, quotes, and runner output are exempt.
+In Chinese campaigns (`PBT_LANG=zh`), an unfamiliar word is a warning, not a reason to retry a record or delay delivery. `zh_typography_fix` on `report.json` lists these warnings by field, including the reason given when coverage was unavailable. Language, typography, traditional forms, and unknown characters are still checked. Verbatim code, quotes, and runner output are exempt.

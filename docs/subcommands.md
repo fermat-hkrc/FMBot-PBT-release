@@ -74,7 +74,7 @@ Runs your build command first and tests only if it succeeds; `--engine acp` runs
 | Output | Meaning |
 |---|---|
 | `<out>/build.log` | the build log; `--out` defaults to `<repo>/pbt-out` |
-| `<out>/REPORT.md`, `report.json`, `bug_reports/` | the test results, as for `hook-run` |
+| `<out>/REPORT.md`, `report.json`, `bug_reports/` | test results; for a Git target, the base commit and dirty state observed before the build are kept on resume |
 | new tests in the project's test tree | registered in an existing test target; after generation the same command can build that target |
 | exit code | `3` means the build failed; after a successful build the result is in `report.json` |
 

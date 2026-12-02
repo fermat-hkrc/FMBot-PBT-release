@@ -10,6 +10,28 @@ maintained independently.
 Entries before v0.1.7 predate this file and remain available in the Release
 history. / v0.1.7 之前的版本早于本文件，仍可在 Release 历史中查看。
 
+## 0.6.3 - 2026-12-02
+
+### English
+
+Stable release. Changes since 0.6.2:
+
+- **Declarative close-out gate registry, unified single-source helpers, and decoupled effort tiers:** Extracts all 13 close-out gates into a typed `CLOSEOUT_GATES` registry (`src/pbt-closeout-gates.ts`) enforced by a static liveness checker (`npm run check:liveness`) with AST bans on ad-hoc close-out `.push(...)` calls, finite-state CTL `AG EF terminal` verification, and real-code per-gate trigger, remediation, Stage-4 freeze, and scope-isolation witnesses (#1119, #1130). Decouples `--effort` (`quick` / `standard` / `thorough`) from hard wall-clock freezes so Stage-4 freeze and timeout clamping apply only when `--time-budget` is explicitly set (while preserving minimum `scan_modules` / `closeout_review` timeout floors), unifies `PLAN.md` `Skipped modules` matching across C++ operators, Ruby `?`/`!`, JS `$`, Kotlin backticked, and Unicode identifiers, allows collapsing duplicate entries inside set-like manifest fields while preserving imperative build statements and cyclic static-library link order, and pauses `RecordingGuard`'s correction clock across active builds and reviews (#1119).
+- **OpenHarmony `x86_64_virt` user-space execution and diff change-surface precision:** Auto-injects and recognizes OpenHarmony `x86_64_virt` musl user-space test execution (`libc.so --library-path ...`) without a VM, discovers nested component `test/pbt/BUILD.gn` harnesses, and prioritizes freshly built `*_pbt_test` binaries across multi-product `out/` trees (#1119). Fixes `git diff -R` reverse-patch path stripping, blank-line deletion attribution, unapplied patch post-image reconstruction, and per-line enclosing-method attribution in `deriveChangeSurface` (#1119).
+- **Chinese dictionary warnings no longer block records or close-out:** Coinage candidates from the shipped jieba dictionary (`词典查无此词`) are now surfaced as informational warnings in record tool replies and `zh_typography_fix` without consuming `RecordingGuard` retry budgets or delaying close-out; traditional forms, unknown characters, language, glossary, and AI-wording checks remain enforced (#1131).
+- **ArkTS object/field/dispatch verification, SDK `hdc` auto-detection, and device resilience:** Adds bounded number-array draws and pre-call member-read guards for lowercase `object` parameters (#1113), recognizes private/hidden fields exercised through public readers across export forms (#1114), and validates two-slot `super` forwarding through base-class dispatch against independent draws (#1118). Auto-detects an executable `hdc` under the resolved DevEco/OpenHarmony SDK `toolchains` directory when `HDC` is unset and `PATH` has none (#1092), binds ArkTS build records and suite replays to the tested HAPs even behind a no-op `--build-cmd` (#1128), and pauses unattended launches on a target after three consecutive startup-only stalls while preserving preceding case progress (#1132).
+- **Dependencies and CI:** Overrides transitive `minimatch` to `11.0.9` under `pi-coding-agent` to clear `npm audit` advisories (#1121) and relaxes ArkTS CLI help test timeouts for Windows process startup (#1123).
+
+### 中文
+
+正式版。自 0.6.2 以来的变化：
+
+- **声明式收尾门禁注册表、单一事实源辅助函数统一与档位解耦：**将全部 13 项收尾检查抽离为带类型元数据的 `CLOSEOUT_GATES` 注册表，并由静态活性门禁（`npm run check:liveness`）强制实施过程式 `.push(...)` AST 禁令、有限状态 CTL `AG EF terminal` 校验及逐门禁真实代码见证检查（涵盖触发、单步修复可逆性、Stage-4 冻结让步与函数级作用域隔离）（#1119、#1130）。将 `--effort`（`quick` / `standard` / `thorough`）与挂钟硬超时解耦，仅在显式传入 `--time-budget` 时启用 Stage-4 冻结与剩余时间截断（同时保留 `scan_modules` 与 `closeout_review` 的最低超时下限）；统一 `PLAN.md` `Skipped modules` 对 C++ 运算符、Ruby `?`/`!`、JS `$`、Kotlin 反引号与 Unicode 标识符的精确匹配；允许在集合型构建清单字段内折叠完全相同的重复项（保留命令式语句与静态库循环链接顺序）；并在活跃构建与独立审查期间暂停 `RecordingGuard` 修正计时（#1119）。
+- **OpenHarmony `x86_64_virt` 用户态直跑与补丁改动面归属精度：**自动注入并识别无需虚拟机的 OpenHarmony `x86_64_virt` musl 用户态测试执行（`libc.so --library-path ...`），支持发现子目录嵌套的 `test/pbt/BUILD.gn` 测试工程，并在多产品 `out/` 树中优先匹配最新构建的 `*_pbt_test` 二进制（#1119）。修复 `deriveChangeSurface` 对 `git diff -R` 反向补丁路径前缀剥离、空行删除归属、未应用补丁镜像重建及逐行包围方法归属的边界问题（#1119）。
+- **中文词典未收录词提示不再阻塞记录与收尾：**随包 jieba 词典检出的生造词候选（`词典查无此词`）改为在记录工具返回结果与 `zh_typography_fix` 中作为参考提示展示，不再消耗 `RecordingGuard` 重试预算或阻塞收尾；繁体字、生僻字、语种、术语表及套话检查继续保持强制拦截（#1131）。
+- **ArkTS 对象/隐藏字段/基类转发核验、SDK `hdc` 自动探测与设备防卡死：**支持小写 `object` 参数的有界数值数组生成与调用前成员读取校验（#1113），识别跨导出形式经公开读取方法覆盖的私有/隐藏字段（#1114），并基于独立采样校验经基类分发的双槽位 `super` 转发行为（#1118）。在未设置 `HDC` 且 `PATH` 无可用 `hdc` 时自动探测已解析 SDK `toolchains` 下具备执行权限的 `hdc`（#1092），支持在无操作产品构建命令下将 ArkTS 构建记录与复现命令绑定至实测 HAP（#1128），并在同一目标设备连续三次仅启动运行器而无用例进展时暂停无人值守启动（同时保留先前的用例进度）（#1132）。
+- **依赖安全与持续集成：**将 `pi-coding-agent` 传递依赖中的 `minimatch` 覆盖升级至 `11.0.9` 以消除安全审计告警（#1121），并放宽 Windows 进程启动场景下 ArkTS 命令行帮助测试的超时阈值（#1123）。
+
 ## 0.6.2 - 2026-12-01
 
 ### English

@@ -74,7 +74,7 @@ fmbot-pbt build-run --build-cmd "<command>" [--build-dir <dir>] [--target <dir|f
 | 输出 | 说明 |
 |---|---|
 | `<out>/build.log` | 构建日志；`--out` 默认 `<仓库>/pbt-out` |
-| `<out>/REPORT.md`、`report.json`、`bug_reports/` | 测试结果，同 `hook-run` |
+| `<out>/REPORT.md`、`report.json`、`bug_reports/` | 测试结果；若被测源码属于 Git 仓库，还会记录构建前的基准提交和当时是否有未提交的改动。恢复任务时沿用该记录 |
 | 项目测试目录中的新测试 | 登记到项目已有的测试目标；测试生成之后，同一条命令可以换用这个目标构建 |
 | 退出码 | `3` 表示构建失败；构建成功后的结果以 `report.json` 为准 |
 

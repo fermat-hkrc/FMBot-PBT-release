@@ -13,6 +13,8 @@ jq -r '.bugs[] | "\(.id) \(.summary)\n  build: \(.reproduction.build // "no sepa
 
 `REPORT.md` and `pbt-out/bug_reports/<slug>.md` render these commands from `report.json`, which is the validated machine-readable source of truth.
 
+For a source `build-run`, check `run.checkout` before rebuilding. If `dirty` is true, use the original product tree or restore its uncommitted changes on top of `run.revision`. The report records their presence, not a patch. An absent `checkout` does not mean clean.
+
 Run the commands from `workdir`. For an MCP run in worktree mode, check out `run.revision` and apply `changes.patch` first; see [MCP delegation](subcommands.md#mcp).
 An in-place managed run (`build_cmd` supplied) needs no patch step, and `reproduction.run` is narrowed to the single failing property or case.
 

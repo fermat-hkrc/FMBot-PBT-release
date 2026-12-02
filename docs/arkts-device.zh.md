@@ -38,14 +38,14 @@ fmbot-pbt arkts-test --class DisplayPbt --hap app-signed.hap --test-hap entry-oh
 ### 预检准备测试构建时
 
 - **规范化 OHM URL。** 传入可用的产品构建命令；仅在需要时由预检在临时工程中开启 `useNormalizedOHMUrl: true` 并接入 `PandaCheck.har` 构建 `ohosTest`。
-- **编辑测试后。** 执行预检给出的测试构建命令重新打包；校验按内容 SHA-256 比对而非时间戳。
+- **编辑测试后。** 执行预检给出的测试构建命令，用 `arkts-sign` 为未签名的产物签名，再运行已注册的用例。若产品构建命令为 `true`，报告记录实际生成受测 HAP 的构建命令。预检不算性质测试。
 - **隔离测试 SDK。** 使用 `--isolate --isolate-test-sdk` 时，安装前会校验签名测试包的 `ets/modules.abc` 链接一致性；签名或安装失败均在测试前停止。
 
 ## 失败记录与收尾
 
 先记录失败性质，再调用 `record_bug` 提交应用入口调用链证据（支持 Windows 路径、UI 回调或实际调用目标的 `@Entry`/`@Component` 构建方法）与约定依据。
 
-关联本次运行的设备失败会自动保留，必须通过 `deviceObservationIds` 归因处置，不得静默退役。
+记录设备失败时，用 `deviceObservationIds` 关联对应的用例。缺陷复现命令使用当时安装的签名应用包和测试包，请保留这两个文件。如果之后重新构建失败，记录实际执行的命令并将结果标为失败。此前的用例结果仍须有各自的回执。
 
 若会话中断，可用 `fmbot-pbt resume --out <out>` 续跑；回执齐全后可用 `fmbot-pbt finalize --out <out>` 离线收尾（详见[恢复与离线收尾](subcommands.zh.md#恢复与离线收尾)）。
 
@@ -57,10 +57,12 @@ fmbot-pbt arkts-sign app-unsigned.hap app-signed.hap --bundle com.example.app --
 ```
 
 默认 `normal` 选择 `normal`/`hos_normal_app`，`--sign-profile system` 选择 `system_basic`/`hos_system_app`（旧参数 `--sign-apl` 与 `--sign-feature` 直接退出 `2`）。
+在新的 shell 中为任务产物签名时，将 `PBT_OUT_DIR` 设为该任务的 `--out` 目录，让 `arkts-sign` 将构建记录关联到签名后的文件。
+
 本地签名在 SDK 调试 profile 中保留 UDID，合并请求权限、已有 ACL 与可重复的 `--acl` 值，不改动项目签名脚本。
 
 目标设备须信任 SDK 调试证书；错误码 `202` 表示设备、证书、权限或系统 SDK 不匹配。
-SDK 查找顺序为 `--sdk`、`local.properties` 的 `sdk.dir`、`DEVECO_SDK_HOME` 与标准 DevEco 目录；Java 依次取 `JAVA`、DevEco `jbr` 或 `PATH`。
+SDK 查找顺序为 `--sdk`、`local.properties` 的 `sdk.dir`、`DEVECO_SDK_HOME` 与标准 DevEco 目录；Java 依次取 `JAVA`、DevEco `jbr` 或 `PATH`；未设置 `HDC` 且 `PATH` 上没有 `hdc` 时，自动探测并记录解析到的 SDK `toolchains` 下的 hdc。
 
 ## 设备结果
 
@@ -90,7 +92,7 @@ fmbot-pbt arkts-test --target DEVICE --bundle com.example.app --module entry_tes
 ### 缺失用例与停滞自动补跑
 
 - `--recover-missing-cases`（可配 `--recover-max-cases N`，默认 `3`）：首次运行已传入 `--hap` 与 `--test-hap` 时，允许无界面 `build-run` 在收尾阶段按序补跑缺失的 `Suite#case`。
-- `--recover-stalled-run`（搭配 `--recover-missing-cases`）：最近一次回执为无失败的 `stalled` 且设备目标包已空闲时，允许收尾重跑一次；同一设备连续三次停滞会暂停自动恢复。
+- `--recover-stalled-run`（搭配 `--recover-missing-cases`）：最近一次回执为无失败的 `stalled` 且设备目标包已空闲时，允许收尾重跑一次。同一设备连续三次停滞且均无活动或仅有运行器启动标记时，暂停在该设备上自动启动测试。请检查设备后手动恢复。
 
 ### 测试编辑后的恢复
 
@@ -120,4 +122,5 @@ fmbot-pbt arkts-test --hap app-signed.hap --test-hap test-signed.hap --target DE
 ```
 
 传入 `--hap` 或 `--test-hap` 时原样安装并校验 SHA-256，不执行构建、签名、模型调用或性质生成（不可与 `--isolate` 同用）。
+已签名产物模式不进行任何工具链探测；既未设置 `HDC`、`PATH` 上也没有 `hdc` 的机器需要自行设置 `HDC`。
 退出码 `0/1/2` 直接依据 `<out>/device-run/<run-id>/result.json`；需要生成新性质时省略包参数运行常规 `build-run`。
