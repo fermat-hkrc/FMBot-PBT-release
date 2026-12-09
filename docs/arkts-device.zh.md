@@ -38,6 +38,7 @@ fmbot-pbt arkts-test --class DisplayPbt --hap app-signed.hap --test-hap entry-oh
 ### 预检准备测试构建时
 
 - **规范化 OHM URL。** 传入可用的产品构建命令；仅在需要时由预检在临时工程中开启 `useNormalizedOHMUrl: true` 并接入 `PandaCheck.har` 构建 `ohosTest`。
+- **模块选择器。** 构建 HAP 时，临时工程保留选定的应用目标（如 `entry@phone@ohosTest`），以便模块插件使用该目标的任务。HAR 只需 `<module>@ohosTest`。
 - **编辑测试后。** 执行预检给出的测试构建命令，用 `arkts-sign` 为未签名的产物签名，再运行已注册的用例。若产品构建命令为 `true`，报告记录实际生成受测 HAP 的构建命令。预检不算性质测试。
 - **隔离测试 SDK。** 使用 `--isolate --isolate-test-sdk` 时，安装前会校验签名测试包的 `ets/modules.abc` 链接一致性；签名或安装失败均在测试前停止。
 

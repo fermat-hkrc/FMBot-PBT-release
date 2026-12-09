@@ -10,6 +10,26 @@ maintained independently.
 Entries before v0.1.7 predate this file and remain available in the Release
 history. / v0.1.7 之前的版本早于本文件，仍可在 Release 历史中查看。
 
+## 0.6.4 - 2026-12-09
+
+### English
+
+Stable release. Changes since 0.6.3:
+
+- **Priority target queue, campaign resilience, and proxy normalization:** Adds a priority-ordered target queue so high-priority targets run first (#1120). Preserves `--effort` tiers across context compaction and `record_run`, isolates build-directory execution, extracts `WorkspaceLayout` and the native `OhMuslTestRunner` host tool, resolves cross-component workspace `callerEvidence` via `build.workdir`, eliminates glued headings in rendered Markdown artifacts, and gives a one-step fix for invalid `FUNCTION_INDEX.md` `Source path base` metadata (#1174, #1176, #1209). Improves recovery from awaiting-diagnosis stalls and silent model turns (#1148, #1150), and percent-encodes raw `#`, `@`, `/`, and `?` characters in proxy environment credentials (while stripping URL fragments idempotently) before dispatch (#1168, #1195, #1199).
+- **Embedded `pi` 1.8.0 and auth/dependency updates:** Upgrades embedded `@earendil-works/pi-coding-agent` and `@earendil-works/pi-ai` to `1.8.0` (#1143), removes `google-ai-ultra` OAuth login support (#1144), and updates the transitive `minimatch` override to `11.0.10` (#1160).
+- **ArkTS verification, HAR namespaces, and private `ohosTest` builds:** Enforces per-case Hypium scope validation with masked shared-effect auditing (#1192), recognizes local package and HAR namespace object/static calls and namespace re-exports (#1173, #1187, #1195), rejects ambiguous multi-array `Array.isArray` ownership in union recipes (#1203) and eager target loads in literal dynamic-import tests (#1199), and hardens branded-array argument checks, throw-literal analysis, bound-array generators, lowercase `object` records, regex discovery, annotation evidence, abstract-static and hidden-field writes, void-override effects, and dynamic-import verification (#1133, #1136–#1138, #1141, #1142, #1149, #1170, #1171, #1184, #1191). Automatically promotes dev-only `PandaCheck` into `dependencies` in disposable private `ohosTest` copies (#1202), preserves isolate output (#1157), and fixes `ohosTest` compiler evidence, app targets, private HAP logging, and `hdc` path encoding (#1152, #1163, #1165, #1169).
+- **Modular architecture, governance, and CI:** Decomposes monolithic `src/` files into cohesive domain directories (`src/arkts/`, `src/campaign/`, `src/cli/`, `src/acp/`, `src/evidence/`, `src/gates/`, `src/report/`, `src/runner/`, `src/shared/`) and enforces Biome file-size, function-size, cognitive-complexity, and call-site `no-shell-exec` rules across all of `src/` (#1175, #1181–#1189, #1193). Adds `REVIEW.md`, risk-tiered maintainer approval and `.github/CODEOWNERS` routing (#1153, #1158, #1164, #1190), superseded PR CI auto-cancellation (#1154), and a path-filtered `Windows Smoke` workflow alongside test-suite deduplication (#1201).
+
+### 中文
+
+正式版。自 0.6.3 以来的变化：
+
+- **优先级目标队列、测试任务稳健性与代理凭据规范化：**新增按优先级排序的目标队列，优先测试高价值目标（#1120）。在上下文压缩与 `record_run` 期间保留 `--effort` 档位、隔离构建目录执行、抽离 `WorkspaceLayout` 与原生 `OhMuslTestRunner` 宿主机工具，支持经 `build.workdir` 解析多仓跨组件 `callerEvidence`、消除工具渲染 Markdown 产物的标题粘连，并为无效 `FUNCTION_INDEX.md` `Source path base` 行提供一步修复指引（#1174、#1176、#1209）。改进等待诊断卡顿与静默模型轮次的恢复机制（#1148、#1150），并在任意分发前对代理环境变量凭据中的原始 `#`、`@`、`/`、`?` 进行百分号编码，同时幂等剥离 URL 片段（#1168、#1195、#1199）。
+- **内置 `pi` 1.8.0 与鉴权/依赖更新：**将随包内置的 `@earendil-works/pi-coding-agent` 与 `@earendil-works/pi-ai` 升级至 `1.8.0`（#1143），移除 `google-ai-ultra` OAuth 登录支持（#1144），并将传递依赖 `minimatch` 覆盖版本升级至 `11.0.10`（#1160）。
+- **ArkTS 核验增强、HAR 命名空间与私有 `ohosTest` 构建：**实施按用例独立的 Hypium 作用域校验与共享副作用掩码审计（#1192），识别本地包与 HAR 命名空间对象/静态方法调用及命名空间重导出（#1173、#1187、#1195），拦截联合类型中歧义多数组 `Array.isArray` 归属（#1203）及字面量动态导入测试中的提前加载（#1199），并加固品牌数组参数校验、抛出字面量分析、有界数组生成器、小写 `object` 记录、正则发现、注解证据、抽象静态与隐藏字段写入、`void` 重写副作用及动态导入验证（#1133、#1136–#1138、#1141、#1142、#1149、#1170、#1171、#1184、#1191）。在临时私有 `ohosTest` 副本中自动将仅开发态的 `PandaCheck` 提升至 `dependencies`（#1202），保留隔离构建输出（#1157），并修复 `ohosTest` 编译器证据、应用构建目标、私有 HAP 日志及 `hdc` 路径编码问题（#1152、#1163、#1165、#1169）。
+- **模块化架构、代码治理与持续集成：**将 `src/` 下的超大单文件拆分为职责清晰的功能目录（`src/arkts/`、`src/campaign/`、`src/cli/`、`src/acp/`、`src/evidence/`、`src/gates/`、`src/report/`、`src/runner/`、`src/shared/`），并在全部 `src/` 范围启用 Biome 文件行数、函数行数、认知复杂度与调用点 `no-shell-exec` 门禁（#1175、#1181–#1189、#1193）。新增 `REVIEW.md`、分级维护者审批与 `.github/CODEOWNERS` 路由（#1153、#1158、#1164、#1190）、过期 PR CI 自动取消（#1154），以及按路径触发的精简版 `Windows Smoke` 工作流与冗余测试清理（#1201）。
+
 ## 0.6.3 - 2026-12-02
 
 ### English

@@ -40,7 +40,7 @@ Windows：在 PowerShell 中运行 `Get-FileHash .\fmbot-pbt-windows-x64.tar.xz 
 
 ## 3. 配置模型
 
-在尚未配置模型的交互式终端启动 `fmbot-pbt` 时会自动打开配置向导，也可随时运行 `fmbot-pbt setup`（TUI 会话内输入 `/setup` 可打开内置的 `pi-setup` 配置面板）。使用 Google AI Ultra 订阅时，运行 `fmbot-pbt auth login google-ai-ultra` 或在 `fmbot-pbt setup` 中选择（远程 SSH 主机按提示粘贴浏览器跳转后的完整地址）。已有可用的 Claude Code、codeagent 或 Antigravity CLI 时，可跳过模型配置，直接[用 ACP agent 运行](acp.zh.md)。
+在尚未配置模型的交互式终端启动 `fmbot-pbt` 时会自动打开配置向导，也可随时运行 `fmbot-pbt setup`（TUI 会话内输入 `/setup` 可打开内置的 `pi-setup` 配置面板）。已有可用的 Claude Code、codeagent 或 Antigravity CLI 时，可跳过模型配置，直接[用 ACP agent 运行](acp.zh.md)。
 
 如需手动配置 `~/.pi-pbt/agent/models.json`（以标准 `/v1/chat/completions` 接口的 GLM-5.3 为例，已有文件时合并）：
 

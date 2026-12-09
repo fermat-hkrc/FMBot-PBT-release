@@ -38,6 +38,7 @@ fmbot-pbt arkts-test --class DisplayPbt --hap app-signed.hap --test-hap entry-oh
 ### When preflight prepares the test build
 
 - **Normalized OHM URLs.** Pass your working product build command; preflight stages a private `ohosTest` build with `useNormalizedOHMUrl: true` and `PandaCheck.har` only when needed.
+- **Module selector.** For a HAP, the private build keeps the selected app target (for example, `entry@phone@ohosTest`) so module plugins can use its tasks. A HAR needs only `<module>@ohosTest`.
 - **After editing tests.** Run the printed test build, sign unsigned output with `arkts-sign`, then run the registered cases. With a no-op product gate (`--build-cmd true`), the report records the build that produced the tested HAP, not `true`. A readiness probe is not a property run.
 - **Isolated test SDK.** With `--isolate --isolate-test-sdk`, preflight verifies `ets/modules.abc` linkage before installing; signing or install failures stop the run before testing.
 

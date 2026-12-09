@@ -55,7 +55,7 @@ The checkout must already be at `<sha>` (mismatches exit `2` without switching b
 
 ```text
 fmbot-pbt build-run --build-cmd "<command>" [--build-dir <dir>] [--target <dir|file> [--func <name>]]
-  [--diff <file> | --commit <sha>] [--spec <file>]... [--out <dir>] [--isolate [--isolate-test-sdk <version>]]
+  [--diff <file> | --commit <sha>] [--spec <file>]... [--out <dir>] [--isolate [--isolate-test-sdk <version>]] [--arkts-dynamic-import]
   [--effort …] [--time-budget <dur>] [--lang zh] [--prompt <text> | --prompt-file <path>]
   [--no-auto-resume | --auto-resume-attempts <n> --auto-resume-wait <seconds>]
   [--provider <p>] [--model <m>] [--worker-model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
@@ -163,7 +163,7 @@ Differences from the commands: the session keeps its working directory; `--mode 
 | `fmbot-pbt scan [--dir <path>] [--out <dir>] [--lang <language>]` | list functions into `FUNCTION_INDEX.md` (pass a module's source directory via `--dir`); exits `1` on missing paths or incomplete `rg` scans. See [coverage tracking](coverage-tracking.md) |
 | `fmbot-pbt coverage [--list \| --json] [--diff <sha>]` | summarize test progress in `pbt-out/`; for a commit, count matched definitions or fall back to indexed functions in that file |
 | `fmbot-pbt dashboard [--port 8000]` / `fmbot-pbt setup` | local web dashboard / interactive wizard writing credentials and defaults to `~/.pi-pbt/agent/` |
-| `fmbot-pbt auth login <provider> [--no-browser]` / `logout <provider>` | sign in to an OAuth provider (such as `google-ai-ultra`, supporting pasted redirect URLs over SSH) or remove stored credentials in `~/.pi-pbt/agent/auth.json` |
+| `fmbot-pbt auth login <provider> [--no-browser]` / `logout <provider>` | sign in to an OAuth provider or remove stored credentials in `~/.pi-pbt/agent/auth.json` |
 | `fmbot-pbt skill-install [--host <agent>] [--dir <path>] [--force]` | install the `pbt-test` skill; see the [skill guide](skill-pbt-test.md) |
 
 ## Resume and offline completion
@@ -180,7 +180,7 @@ When recorded evidence is already complete, run `fmbot-pbt finalize --out <origi
 | Properties per test subject | 3–5 | 5–8 | as needed |
 | Inputs per property | about 100 | ≥ 1000 | ≥ 10000 |
 
-A **test subject** is one function or method, or a sequence of related operations; the count applies per subject, not per repository or build target. `hook-run` and `watch` default to `quick`, other entries to `standard`. Above 400 implementation files, a single repo-wide run cannot certify completeness (exit `2`); run separate module campaigns with `--target <module-dir>` and distinct `--out` directories. User-supplied `--spec` documents take precedence; code intent is inferred only where documents are absent or silent.
+A **test subject** is one function or method, or a sequence of related operations; the count applies per subject, not per repository or build target. `hook-run` and `watch` default to `quick`, other entries to `standard`. Above 400 implementation files, a single repo-wide run cannot certify completeness (exit `2`); run separate module campaigns with `--target <module-dir>` and distinct `--out` directories. User-supplied `--spec` documents take precedence; code intent is inferred only where documents are absent or silent. Within its budget, a scope campaign keeps taking queued targets.
 
 ## Campaign phase
 
@@ -190,6 +190,7 @@ Model routing, design thinking, compaction and managed-run status share phase in
 
 | Variable | Meaning |
 |---|---|
+| `PBT_STREAM_IDLE_MS` | Headless Pi `build-run` logs what the turn is waiting for. After this long without an event from an open provider stream (default 15 min, minimum 1000 ms), it stops for manual `resume --out <dir>`. On WebSockets the clock starts with the first event. Running tools are not interrupted. |
 | `PBT_TLS_EXCEPTIONS=off` | turn off [enterprise certificate exceptions](network.md) and package-tool TLS compatibility |
 | `NODE_USE_SYSTEM_CA=0` | opt out of the default system CA addition; explicit runtime CA flags are respected |
 | `NODE_EXTRA_CA_CERTS=/path/ca.pem` | add PEM CA certificates; set before starting fmbot-pbt; inherited by child processes |
@@ -199,11 +200,10 @@ Model routing, design thinking, compaction and managed-run status share phase in
 | `PBT_TEST_JOBS` | test and build parallelism: a number, `max`, or `auto` (default, idle cores) |
 | `PBT_CODE_COVERAGE=0` | turn native code coverage off |
 | `PBT_CLOSEOUT_REVIEW=off` | skip the independent review (run by the bundled pi-subagents); the report says it was not reviewed |
-| `PBT_SCAN_DELEGATION=off` | do not use parallel scan subagents |
+| `PBT_SCAN_DELEGATION=off` / `PBT_TARGET_QUEUE=off` | do not use parallel scan subagents / do not hand a settling campaign its next untested targets (`PBT_TARGET_QUEUE_STEERS=<n>` caps those hand-overs; default 40) |
 | `PI_PBT_SCAN_CACHE_DIR` | Private scope-analysis cache (default `~/.pi-pbt/cache/scope-analysis`; `off` disables). Reuses a source index, never test results, when the Git revision, scoped files, Git-visible changes and cited files match. Unverifiable references trigger a fresh scan. |
 | `PBT_VERDICTS=off` / `PBT_CARRY=off` | do not record / do not reuse earlier verdicts |
 | `PBT_OH_WORKSPACE` | the OpenHarmony source tree; detected automatically when run inside it |
 | `PBT_PHASE_MODELS` / `PBT_DESIGN_THINKING` | model per phase, e.g. `{"plan":"anthropic/claude-opus-5-5"}` / Scan and Plan thinking level (default `xhigh`, `keep` keeps session level) |
 | `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL` | hard wall-clock budget (e.g. `60m`, `1h`) with a close-out reserve / model for read-only scan and review subagents |
-| `PBT_GOOGLE_AI_ULTRA_CLIENT_ID` / `PBT_GOOGLE_AI_ULTRA_CLIENT_SECRET` | custom Google OAuth Desktop-app client ID and secret for `google-ai-ultra` (set both together; defaults to the built-in client) |
 | `PBT_MCP_MAX_CONCURRENT` / `PI_PBT_RUNS_DIR` | MCP tests running at once (default 1) / MCP results directory (default `~/.pi-pbt/runs`) |

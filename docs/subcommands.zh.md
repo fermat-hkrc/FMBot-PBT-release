@@ -55,7 +55,7 @@ fmbot-pbt hook-run <sha> [--target <dir|file> [--func <name>]] [--whole] [--base
 
 ```text
 fmbot-pbt build-run --build-cmd "<command>" [--build-dir <dir>] [--target <dir|file> [--func <name>]]
-  [--diff <file> | --commit <sha>] [--spec <file>]... [--out <dir>] [--isolate [--isolate-test-sdk <版本>]]
+  [--diff <file> | --commit <sha>] [--spec <file>]... [--out <dir>] [--isolate [--isolate-test-sdk <版本>]] [--arkts-dynamic-import]
   [--effort …] [--time-budget <dur>] [--lang zh] [--prompt <text> | --prompt-file <path>]
   [--no-auto-resume | --auto-resume-attempts <n> --auto-resume-wait <seconds>]
   [--provider <p>] [--model <m>] [--worker-model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
@@ -164,7 +164,7 @@ fmbot-pbt watch [--target <dir|file>] [--base <rev>] [--spec <file>]... [--inter
 | `fmbot-pbt scan [--dir <路径>] [--out <目录>] [--lang <语言>]` | 列出函数并写入 `FUNCTION_INDEX.md`（单模块通过 `--dir` 指定源码目录）；路径缺失或 `rg` 扫描不完整时退出 `1`，见[覆盖率跟踪](coverage-tracking.md) |
 | `fmbot-pbt coverage [--list \| --json] [--diff <sha>]` | 汇总 `pbt-out/` 中的测试进度；指定提交时逐文件统计匹配的定义，无法匹配时计入该文件的索引函数 |
 | `fmbot-pbt dashboard [--port 8000]` / `fmbot-pbt setup` | 本机网页面板 / 交互式配置 `~/.pi-pbt/agent/` 下的密钥与默认模型 |
-| `fmbot-pbt auth login <provider> [--no-browser]` / `logout <provider>` | 登录 OAuth 服务商（如 `google-ai-ultra`，支持远程 SSH 粘贴浏览器跳转地址）或移除 `~/.pi-pbt/agent/auth.json` 中的凭据 |
+| `fmbot-pbt auth login <provider> [--no-browser]` / `logout <provider>` | 登录 OAuth 服务商或移除 `~/.pi-pbt/agent/auth.json` 中的凭据 |
 | `fmbot-pbt skill-install [--host <agent>] [--dir <path>] [--force]` | 安装 `pbt-test` skill，见 [skill 指南](skill-pbt-test.zh.md) |
 
 ## 恢复与离线收尾
@@ -181,7 +181,7 @@ fmbot-pbt watch [--target <dir|file>] [--base <rev>] [--spec <file>]... [--inter
 | 每个测试对象的性质数 | 3–5 | 5–8 | 按需 |
 | 每条性质的输入数 | 约 100 | ≥ 1000 | ≥ 10000 |
 
-**测试对象**是一个函数、方法或一组连续执行的相关操作；性质数按测试对象分别计算，不是全仓或构建目标共用。`hook-run` 与 `watch` 默认 `quick`，其他入口默认 `standard`。超过 400 个实现文件时，单次扫描整个仓库无法认证完整性（退出 `2`）；大型仓库请按模块目录用 `--target <模块目录>` 和独立的 `--out` 分次测试。显式传入的 `--spec` 文档优先，文档未涉及处才从代码推断意图。
+**测试对象**是一个函数、方法或一组连续执行的相关操作；性质数按测试对象分别计算，不是全仓或构建目标共用。`hook-run` 与 `watch` 默认 `quick`，其他入口默认 `standard`。超过 400 个实现文件时，单次扫描整个仓库无法认证完整性（退出 `2`）；大型仓库请按模块目录用 `--target <模块目录>` 和独立的 `--out` 分次测试。显式传入的 `--spec` 文档优先，文档未涉及处才从代码推断意图。在时间预算内，范围任务会持续从目标队列取未测目标（扫描分类过的函数，P0 优先），直到队列为空；剩余目标列在报告的完备度记分卡里。
 
 ## 任务阶段
 
@@ -191,6 +191,7 @@ fmbot-pbt watch [--target <dir|file>] [--base <rev>] [--spec <file>]... [--inter
 
 | 变量 | 说明 |
 |---|---|
+| `PBT_STREAM_IDLE_MS` | 无交互的 Pi `build-run` 会记录当前等待状态；模型响应流连续无事件达到阈值（默认 15 分钟，至少 1000 毫秒）时停止，可用 `resume --out <dir>` 手动恢复。WebSocket 从首个事件开始计时。不会中断正在运行的工具。 |
 | `PBT_TLS_EXCEPTIONS=off` | 关闭[企业证书例外](network.zh.md)与包管理器的 TLS 兼容 |
 | `NODE_USE_SYSTEM_CA=0` | 关闭默认添加系统 CA；程序保留显式指定的运行时证书选项 |
 | `NODE_EXTRA_CA_CERTS=/path/ca.pem` | 添加 PEM 格式的 CA 证书；启动 fmbot-pbt 前设置，子进程继承此配置 |
@@ -200,11 +201,10 @@ fmbot-pbt watch [--target <dir|file>] [--base <rev>] [--spec <file>]... [--inter
 | `PBT_TEST_JOBS` | 测试与构建的并行度：数字、`max` 或 `auto`（默认，空闲核心数） |
 | `PBT_CODE_COVERAGE=0` | 关闭原生代码覆盖率 |
 | `PBT_CLOSEOUT_REVIEW=off` | 跳过独立复核（由内置的 pi-subagents 执行）；报告会注明未复核 |
-| `PBT_SCAN_DELEGATION=off` | 不使用并行扫描子代理 |
+| `PBT_SCAN_DELEGATION=off` / `PBT_TARGET_QUEUE=off` | 不使用并行扫描子代理 / 不在任务即将收尾时把下一批未测目标交给 agent（`PBT_TARGET_QUEUE_STEERS=<n>` 限制交接次数，默认 40） |
 | `PI_PBT_SCAN_CACHE_DIR` | 私有范围扫描缓存（默认 `~/.pi-pbt/cache/scope-analysis`，`off` 禁用）。Git 版本、范围内源码、Git 可见改动和引用文件均匹配时，可跨工作区复用源码索引，但不复用测试结果。引用无法核实时会重新扫描。 |
 | `PBT_VERDICTS=off` / `PBT_CARRY=off` | 不记录 / 不复用历史判定结果 |
 | `PBT_OH_WORKSPACE` | OpenHarmony 源码树位置；在源码树内运行时自动识别 |
 | `PBT_PHASE_MODELS` / `PBT_DESIGN_THINKING` | 按阶段指定模型，如 `{"plan":"anthropic/claude-opus-5-5"}` / 扫描和设计性质阶段的思考等级（默认 `xhigh`，`keep` 沿用会话等级） |
 | `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL` | 硬时间预算（如 `60m`、`1h`），自动预留收尾时间 / 只读扫描与复核子代理使用的独立模型 |
-| `PBT_GOOGLE_AI_ULTRA_CLIENT_ID` / `PBT_GOOGLE_AI_ULTRA_CLIENT_SECRET` | `google-ai-ultra` 使用的自定义 Google OAuth 桌面客户端 ID 与密钥（须同时设置；默认使用内置客户端） |
 | `PBT_MCP_MAX_CONCURRENT` / `PI_PBT_RUNS_DIR` | MCP 同时运行的测试数（默认 1） / MCP 结果目录（默认 `~/.pi-pbt/runs`） |
