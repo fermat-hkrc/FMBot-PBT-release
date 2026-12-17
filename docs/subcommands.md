@@ -13,14 +13,13 @@
 | `fmbot-pbt build-run --build-cmd "<command>"` | run your build command first, then test |
 | `fmbot-pbt arkts-sign` / `fmbot-pbt arkts-test` | local HAP signing / correlated device verdicts, no model call |
 | `fmbot-pbt watch` | watch a branch and test each new commit |
-| `fmbot-pbt resume` | continue an interrupted run |
-| `fmbot-pbt finalize` | validate and render existing results without a model call |
+| `fmbot-pbt resume` / `fmbot-pbt finalize` | continue an interrupted run / validate and render existing results without a model call |
 | `fmbot-pbt scan` / `fmbot-pbt coverage` | list functions / summarize test progress, no model call |
 | `fmbot-pbt dashboard` / `fmbot-pbt setup` | local web dashboard / interactive model setup |
 | `fmbot-pbt skill-install` | install the `pbt-test` skill for a coding agent |
 | `fmbot-pbt kea` | HarmonyOS on-device UI testing (experimental); see the [Kea guide](kea.md) |
 
-Common flags: `--help` / `-h` (or `fmbot-pbt help <command>`) for usage; `--lang zh` for Chinese output; `--effort quick|standard|thorough` for [test depth](#depth); `--time-budget 60m` for a hard time cap; `--provider`, `--model`, `--worker-model`, `--thinking` to choose models; `--target <dir|file>` for the code under test; `--out <dir>` for the output directory. Omit `--func` unless filtering to a single function.
+Common flags: `--help`/`-h` (`fmbot-pbt help <cmd>`); `--lang zh`; `--effort quick|standard|thorough` ([depth](#depth); omit `--time-budget` normally, use only for a hard cap); `--provider`/`--model`/`--worker-model` (omit `--thinking` normally — auto-tuned per phase/`--effort`; override only for baseline/provider errors); `--target <dir|file>`; `--out <dir>`. Omit `--func` unless single-function.
 
 ## `hook-run`
 
@@ -55,7 +54,7 @@ The checkout must already be at `<sha>` (mismatches exit `2` without switching b
 
 ```text
 fmbot-pbt build-run --build-cmd "<command>" [--build-dir <dir>] [--target <dir|file> [--func <name>]]
-  [--diff <file> | --commit <sha>] [--spec <file>]... [--out <dir>] [--isolate [--isolate-test-sdk <version>]] [--arkts-dynamic-import]
+  [--diff <file> | --commit <sha>] [--spec <file>]... [--out <dir>] [--arkts-mini-hap [--arkts-mini-hap-test-sdk <version>]] [--arkts-dynamic-import]
   [--effort …] [--time-budget <dur>] [--lang zh] [--prompt <text> | --prompt-file <path>]
   [--no-auto-resume | --auto-resume-attempts <n> --auto-resume-wait <seconds>]
   [--provider <p>] [--model <m>] [--worker-model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
@@ -94,7 +93,7 @@ A plain CMake project:
 fmbot-pbt build-run --build-cmd "cmake -S . -B build && cmake --build build --target calc_test" --target src/calc.cpp
 ```
 
-HarmonyOS apps: `--isolate` (with `--target <file.ets|file.ts> --func <name>`) tests one function in a generated mini HAP under `<out>/isolate-hap`; omit `--isolate` when the target imports OHPM/HAR packages or system APIs. ArkTS isolation, signing, pre-signed `--hap`/`--test-hap`, and `--recover-missing-cases` options: [ArkTS guide](pbt/arkts.md) and [ArkTS device guide](arkts-device.md).
+HarmonyOS apps: `--arkts-mini-hap` (with `--target <file.ets|file.ts> --func <name>`) tests one function in a generated mini HAP under `<out>/isolate-hap`; omit `--arkts-mini-hap` when the target imports OHPM/HAR packages or system APIs. ArkTS isolation, signing, pre-signed `--hap`/`--test-hap`, and `--recover-missing-cases` options: [ArkTS guide](pbt/arkts.md) and [ArkTS device guide](arkts-device.md).
 
 Keeping the JSON event log (stdout carries only events, diagnostics go to stderr; the result is still `report.json`):
 ```bash
@@ -180,11 +179,13 @@ When recorded evidence is already complete, run `fmbot-pbt finalize --out <origi
 | Properties per test subject | 3–5 | 5–8 | as needed |
 | Inputs per property | about 100 | ≥ 1000 | ≥ 10000 |
 
-A **test subject** is one function or method, or a sequence of related operations; the count applies per subject, not per repository or build target. `hook-run` and `watch` default to `quick`, other entries to `standard`. Above 400 implementation files, a single repo-wide run cannot certify completeness (exit `2`); run separate module campaigns with `--target <module-dir>` and distinct `--out` directories. User-supplied `--spec` documents take precedence; code intent is inferred only where documents are absent or silent. Within its budget, a scope campaign keeps taking queued targets.
+Counts are per **test subject** (a function, method, or sequence of related operations). `hook-run` and `watch` default to `quick`; other entries default to `standard`. Supplied `--spec` documents take precedence over inferred intent. Scope campaigns take queued targets while budget remains.
+
+Without a change source, per-file accounting applies to an explicit scope or an implicit repository root with at most 40 implementation files: indexed, skipped with a reason in `PLAN.md`, or machine-declared at settlement (partial-scope report). Larger implicit roots do not require exhaustive accounting or an automatic scope-gap remark; specify `--target` for that guarantee. Above 400 files, a whole-scope scan stops incomplete (exit `2`); `resume` preserves evidence without model or device work. Use bounded `--target <module-dir>` campaigns with separate `--out` directories.
 
 ## Campaign phase
 
-Model routing, design thinking, compaction and managed-run status share phase inference from campaign artifacts (`Scan` before artifacts exist, `Plan` while `PLAN.md` checklists or proposed designs are open, `Test` during execution, and `Review` once tests finish or `REPORT.md` is written).
+Phase inference from artifacts (`Scan`, `Plan` while `PLAN.md` checklists or proposed designs are open, `Test`, `Review` once `REPORT.md` exists) drives model routing, compaction, status and thinking: `Scan`/`Plan` auto-raise thinking to `xhigh` (`max`/`high` fallback) and restore baseline afterward, so omit `--thinking` normally.
 
 ## Environment variables
 
@@ -205,5 +206,5 @@ Model routing, design thinking, compaction and managed-run status share phase in
 | `PBT_VERDICTS=off` / `PBT_CARRY=off` | do not record / do not reuse earlier verdicts |
 | `PBT_OH_WORKSPACE` | the OpenHarmony source tree; detected automatically when run inside it |
 | `PBT_PHASE_MODELS` / `PBT_DESIGN_THINKING` | model per phase, e.g. `{"plan":"anthropic/claude-opus-5-5"}` / Scan and Plan thinking level (default `xhigh`, `keep` keeps session level) |
-| `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL` | hard wall-clock budget (e.g. `60m`, `1h`) with a close-out reserve / model for read-only scan and review subagents |
+| `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL` | optional hard cap (`60m`, `1h`; omit normally, freezes close-out early) / model for scan and review subagents |
 | `PBT_MCP_MAX_CONCURRENT` / `PI_PBT_RUNS_DIR` | MCP tests running at once (default 1) / MCP results directory (default `~/.pi-pbt/runs`) |

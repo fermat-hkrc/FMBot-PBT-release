@@ -54,8 +54,8 @@ Windows：在 PowerShell 中运行 `Get-FileHash .\fmbot-pbt-windows-x64.tar.xz 
       "compat": {"supportsStore": false, "supportsDeveloperRole": false, "supportsReasoningEffort": true,
         "maxTokensField": "max_tokens", "thinkingFormat": "openai"},
       "models": [{
-        "id": "glm-5.3", "name": "glm-5.3",
-        "reasoning": true, "contextWindow": 1048576, "maxTokens": 16384
+        "id": "glm-5.3", "name": "glm-5.3", "reasoning": true,
+        "contextWindow": 1048576, "maxTokens": 16384, "thinkingLevelMap": {"off": "none"}
       }]
     }
   }
@@ -76,7 +76,7 @@ Windows：在 PowerShell 中运行 `Get-FileHash .\fmbot-pbt-windows-x64.tar.xz 
 }
 ```
 
-模型的 `thinkingLevelMap` 映射了 `xhigh` 或 `max` 时，扫描和设计性质阶段优先使用 `xhigh`（依次回退到 `max`、`high`）；见[任务阶段](subcommands.zh.md#任务阶段)与 [`PBT_DESIGN_THINKING` / `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL`](subcommands.zh.md#环境变量)。其他字段见[模型配置参考](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/models-configuration.md)与[服务商参考](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/providers.md)。
+扫描与设计性质阶段会自动将思考等级抬升至 `xhigh`（依次回退到 `max`、`high`）并在离开后恢复基线；常规运行请省略 `--thinking`，仅在覆盖基线或绕过服务商拒绝某等级时传入。详见[任务阶段](subcommands.zh.md#任务阶段)、[`PBT_DESIGN_THINKING` / `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL`](subcommands.zh.md#环境变量)、[模型配置参考](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/models-configuration.md)与[服务商参考](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/providers.md)。
 
 HTTPS 默认使用系统与内置证书，并对华为及官方依赖源启用[企业证书兼容](network.zh.md)，无需额外配置。
 

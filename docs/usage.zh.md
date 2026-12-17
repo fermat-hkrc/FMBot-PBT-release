@@ -36,9 +36,7 @@ fmbot-pbt 有三种用法：
   --build-cmd "cmake -S . -B build && cmake --build build --target parser_test"
 ```
 
-这个 skill 接受 `fmbot-pbt build-run` 的参数，执行同一套构建门禁，随后在当前会话中可见地测试。把路径和构建命令替换成
-项目实际值；没有需求文档时省略 `--spec`。`effort` 必须明确选 `quick`、`standard` 或 `thorough`，深度说明见
-[参考手册](subcommands.zh.md#测试深度)。
+该 skill 在当前会话中执行 `build-run`。无需求文档时省略 `--spec`，并指定[测试深度](subcommands.zh.md#测试深度)。
 
 要在会话中测试某个提交或 MR，改用 `/skill:pbt-hook-run` 并给出 `hook-run` 的参数，见[会话中的 skill](subcommands.zh.md#会话中的-skill)。
 
@@ -53,6 +51,8 @@ fmbot-pbt build-run --build-dir /path/to/project \
 
 `--spec` 可重复传入；没有文档时省略它。大型仓库建议按模块目录分别指定 `--target` 和独立的 `--out` 分次测试。
 测试结束前不要修改当前检出。完成后阅读 `pbt-out/REPORT.md`，审阅项目测试目录中生成的测试，再与代码一起提交。通过 MCP 委派的参数见[参考手册](subcommands.zh.md#mcp)。
+
+`--time-budget` 可推迟补扫，为测试和审查留出时间。报告会注明未完全扫描的范围。`next_targets({"unreadPage":1})` 的未读文件提示只辅助编写测试，不计入覆盖。
 
 ## 模式二：MR 门禁
 
@@ -79,16 +79,17 @@ GitHub Actions 与 GitLab CI 的完整配置见 [CI 配置示例](ci-examples.zh
 fmbot-pbt -p "对当前仓库做性质测试(PBT):找出最值得测的目标，写性质并运行，产出 bug 报告" --lang zh
 ```
 
-深度可在请求里写明（如 `effort 设为 thorough`）或用 `PBT_EFFORT` 设置，默认 `standard`。大型仓库建议每次请求只点名
-一个模块。产物写入 `pbt-out/`，生成的测试进项目自己的测试目录，同模式一。`-p` 运行的退出码不是判定，以
-`pbt-out/REPORT.md` 为准。
+用请求或 `PBT_EFFORT` 设置深度，默认 `standard`；大型仓库每次只测一个模块。`-p` 的判定以 `pbt-out/REPORT.md` 为准。
 
 ## 查看结果
 
 | 文件 | 内容 |
 |---|---|
-| `REPORT.md` / `REPORT.html` | 测试报告：测了什么、发现什么、如何复现 |
+| `REPORT.md` / `REPORT.html` | 测了什么、发现什么、如何复现，以及恢复前后各会话的活动时间和间隔 |
 | `bug_reports/` | 每个缺陷一份报告，带最小复现输入 |
 | `report.json` | 供程序读取的结果，格式见[报告格式](report-schema.md) |
+
+所有语言（不限于 ArkTS）均保留未登记缺陷的失败反例；原生证据要求可执行、未净化参数的调用链。
+行政退役必须独立审查命令的实际失败，不能只凭任意日志引文，也不能抹去既有失败或代表被测代码通过。
 
 复现失败、把生成的测试加入项目，见[复现与回归](reproducing.md)。全部命令与参数见[参考手册](subcommands.zh.md)。

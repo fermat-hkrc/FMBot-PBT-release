@@ -8,12 +8,12 @@
 
 主机 Panda 测试树用 `panda-build-run` 运行 `es2panda`/`ark`（`PBT_PANDA=1`）；`PANDACHECK_RESULT` 不能替代 HAP 设备结果。
 
-## 种子、可变输入与 `--isolate`
+## 种子、可变输入与 `--arkts-mini-hap`
 
 - **种子与收缩：** 外部种子按 `seed | 0` 归一化（`0` 回退为 `0xC0FFEE`），采用全周期 xorshift32；`numRuns`（默认 `100`）须为正安全整数，`maxShrinkAttempts`（`>= 0`）限制收缩步数。
 - **可变输入：** PandaCheck 在每次谓词调用前保存组件的 `show` 输出，并按该次抽样的 RNG 快照与收缩路径重建候选值，避免被测代码修改输入后污染反例。
-- **原工程与 `--isolate`：** `build-run` 与 `/skill:pbt-build-run` 默认在原工程中用 `--build-cmd` 构建；`--isolate`（单文件 `--target` 加 `--func` 且仅依赖公开 kit）在 `<out>/isolate-hap` 生成只读迷你 HAP（可配 `--isolate-test-sdk 26.0.0`）。每次新任务请指定新的 `--out` 目录，以保留此前的测试套件。
-- **[整仓测试任务](#运行整仓测试任务)与资源：** 直接对原工程运行 `build-run`，不传 `--isolate`（最低版本不低于 API 20）；模块内 `app.string.*` 会自动复制，原 `AppScope` 字符串与裸 OHPM/HAR 依赖请在原工程中测试。
+- **原工程与 `--arkts-mini-hap`：** `build-run` 与 `/skill:pbt-build-run` 默认在原工程中用 `--build-cmd` 构建；`--arkts-mini-hap`（单文件 `--target` 加 `--func` 且仅依赖公开 kit）在 `<out>/isolate-hap` 生成只读迷你 HAP（可配 `--arkts-mini-hap-test-sdk 26.0.0`）。每次新任务请指定新的 `--out` 目录，以保留此前的测试套件。
+- **[整仓测试任务](#运行整仓测试任务)与资源：** 直接对原工程运行 `build-run`，不传 `--arkts-mini-hap`（最低版本不低于 API 20）；模块内 `app.string.*` 会自动复制，原 `AppScope` 字符串与裸 OHPM/HAR 依赖请在原工程中测试。
 
 ## 特性清单
 
@@ -81,7 +81,7 @@ OpenHarmony 教程 [Introduction to ArkTS](https://github.com/openharmony/docs/b
 
 ## 首次测试任务前的检查清单
 
-默认在原工程中运行源码测试任务，启动 `fmbot-pbt build-run` 前请完成以下检查（`--isolate` 会自建迷你 HAP，但仍需匹配的工具、SDK 和设备）：
+默认在原工程中运行源码测试任务，启动 `fmbot-pbt build-run` 前请完成以下检查（`--arkts-mini-hap` 会自建迷你 HAP，但仍需匹配的工具、SDK 和设备）：
 
 - [ ] **模型：** 配置凭据并用 `fmbot-pbt --list-models` 确认模型已加载（[模型配置](../installation.zh.md#3-配置模型)）。
 - [ ] **工具：** 安装 `hvigorw`、`ohpm`、`hdc`、Bash、Java、ZIP 工具及 Node.js 22+（[系统要求](../installation.zh.md#1-系统要求)）。
@@ -111,7 +111,7 @@ Unable to find 'sdk.dir' in 'local.properties' or 'OHOS_BASE_SDK_HOME'
 
 ### 运行整仓测试任务
 
-先完成[准备检查](#首次测试任务前的检查清单)，将 `--target` 指向仓库根目录，不传 `--func`、`--diff`、`--commit` 或 `--isolate`：
+先完成[准备检查](#首次测试任务前的检查清单)，将 `--target` 指向仓库根目录，不传 `--func`、`--diff`、`--commit` 或 `--arkts-mini-hap`：
 
 ```bash
 fmbot-pbt build-run \

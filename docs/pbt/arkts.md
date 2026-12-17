@@ -8,12 +8,12 @@ An app-only build stages `PandaCheck.har` under `dependencies` in the private te
 
 Host Panda trees use `panda-build-run` with `es2panda`/`ark` (`PBT_PANDA=1`, `PANDACHECK_RESULT`). Host results do not replace HAP device verdicts.
 
-## Seeds, mutability, and `--isolate`
+## Seeds, mutability, and `--arkts-mini-hap`
 
 - **Seeds and shrinking:** External seeds coerce via `seed | 0` (`0` falls back to `0xC0FFEE`) using full-period xorshift32; `numRuns` (default `100`) must be a positive safe integer, and `maxShrinkAttempts` (`>= 0`) bounds shrink trials.
 - **Mutable inputs:** PandaCheck snapshots component `show` before each predicate call and reconstructs candidates from the trial's RNG state and shrink path so SUT input mutation does not corrupt reported counterexamples.
-- **Default project vs `--isolate`:** By default, `build-run` and `/skill:pbt-build-run` compile inside the original project using `--build-cmd`. Passing `--isolate` (single-file `--target` + `--func` with public-kit imports) stages a read-only mini HAP under `<out>/isolate-hap` (`--isolate-test-sdk 26.0.0` raises the test minimum). Use a fresh `--out` to preserve earlier suites.
-- **[Whole-repository runs](#run-a-whole-repository) and resources:** Run against the original project without `--isolate` (declared minimum `>=` API 20); module `app.string.*` entries are copied, whereas `AppScope` strings and bare OHPM/HAR imports require testing in the original project.
+- **Project vs mini HAP:** `build-run` and `/skill:pbt-build-run` use `--build-cmd` in the original project by default. `--arkts-mini-hap` stages a read-only mini HAP under `<out>/isolate-hap` (single-file `--target` + `--func`, public-kit imports). `--arkts-mini-hap-test-sdk 26.0.0` raises the test minimum. Use a fresh `--out` to preserve earlier suites.
+- **[Whole-repository runs](#run-a-whole-repository) and resources:** Run against the original project without `--arkts-mini-hap` (declared minimum `>=` API 20); module `app.string.*` entries are copied, whereas `AppScope` strings and bare OHPM/HAR imports require testing in the original project.
 
 ## Feature inventory
 
@@ -90,7 +90,7 @@ const keys = recordOf(
 
 ## Before your first campaign
 
-Use this checklist for the original project (the default). `--isolate` supplies a mini HAP, not the tools, SDK, or device.
+Use this checklist for the original project (the default). `--arkts-mini-hap` supplies a mini HAP, not the tools, SDK, or device.
 
 - [ ] **Model:** Configure credentials and verify the model appears in `fmbot-pbt --list-models` ([model setup](../installation.md#3-configure-a-model)).
 - [ ] **Tools:** Install `hvigorw`, `ohpm`, `hdc`, Bash, Java, ZIP tools, and Node.js 22+ ([system requirements](../installation.md#1-system-requirements)).
@@ -120,7 +120,7 @@ Do not export `PBT_HAP=1` in shell profiles; `build-run` sets it per process whe
 
 ### Run a whole repository
 
-Complete the [preflight checklist](#before-your-first-campaign), point `--target` at the repository root, and omit `--func`, `--diff`, `--commit`, and `--isolate`:
+Complete the [preflight checklist](#before-your-first-campaign), point `--target` at the repository root, and omit `--func`, `--diff`, `--commit`, and `--arkts-mini-hap`:
 
 ```bash
 fmbot-pbt build-run \

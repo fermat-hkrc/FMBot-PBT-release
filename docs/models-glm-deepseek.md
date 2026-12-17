@@ -98,6 +98,8 @@ curl --fail --silent --show-error \
   -H "Authorization: Bearer $CLIPROXY_API_KEY" \
   http://127.0.0.1:8317/v1/models
 fmbot-pbt --list-models
+# Normal runs should omit --thinking (campaigns adjust thinking dynamically per phase).
+# These Devin routes map medium -> null above, so pass --thinking high only when overriding that route:
 fmbot-pbt --provider cliproxy-devin --model devin/glm-5-2 --thinking high
 # Or:
 fmbot-pbt --provider cliproxy-devin --model devin/deepseek-v4-pro --thinking high

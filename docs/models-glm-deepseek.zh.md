@@ -110,6 +110,8 @@ curl --fail --silent --show-error \
   -H "Authorization: Bearer $CLIPROXY_API_KEY" \
   http://127.0.0.1:8317/v1/models
 fmbot-pbt --list-models
+# 常规运行请省略 --thinking（任务会按阶段动态调整思考等级）；
+# 仅因上文 Devin 渠道将 medium 映射为 null，此处才显式传 --thinking high：
 fmbot-pbt --provider cliproxy-devin --model devin/glm-5-2 --thinking high
 # 或
 fmbot-pbt --provider cliproxy-devin --model devin/deepseek-v4-pro --thinking high

@@ -54,8 +54,8 @@ To configure `~/.pi-pbt/agent/models.json` manually (for example GLM-5.3 over `/
       "compat": {"supportsStore": false, "supportsDeveloperRole": false, "supportsReasoningEffort": true,
         "maxTokensField": "max_tokens", "thinkingFormat": "openai"},
       "models": [{
-        "id": "glm-5.3", "name": "glm-5.3",
-        "reasoning": true, "contextWindow": 1048576, "maxTokens": 16384
+        "id": "glm-5.3", "name": "glm-5.3", "reasoning": true,
+        "contextWindow": 1048576, "maxTokens": 16384, "thinkingLevelMap": {"off": "none"}
       }]
     }
   }
@@ -76,7 +76,7 @@ Set defaults in `~/.pi-pbt/agent/settings.json` (merge with any existing file):
 }
 ```
 
-Scan and Plan run at `xhigh` thinking (falling back to `max`, then `high`) when mapped in `thinkingLevelMap`; see [campaign phase](subcommands.md#campaign-phase) and [`PBT_DESIGN_THINKING` / `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL`](subcommands.md#environment-variables). Other fields: [model configuration reference](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/models-configuration.md) and [provider reference](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/providers.md).
+Scan and Plan auto-raise thinking to `xhigh` (clamping to `max`/`high`) and restore the baseline afterward; omit `--thinking` normally and pass it only to override the baseline or work around a provider rejection. See [campaign phase](subcommands.md#campaign-phase), [`PBT_DESIGN_THINKING` / `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL`](subcommands.md#environment-variables), [model reference](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/models-configuration.md) and [provider reference](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/providers.md).
 
 HTTPS uses system and bundled roots, with automatic [enterprise certificate compatibility](network.md) for Huawei and official dependencies.
 

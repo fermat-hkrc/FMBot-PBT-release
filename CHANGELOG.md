@@ -10,6 +10,28 @@ maintained independently.
 Entries before v0.1.7 predate this file and remain available in the Release
 history. / v0.1.7 之前的版本早于本文件，仍可在 Release 历史中查看。
 
+## 0.6.5 - 2026-12-17
+
+### English
+
+Stable release. Changes since 0.6.4:
+
+- **Single-shot post-pass closeout review, tiered bug grading, and execution-time budgets:** Replaces the multi-round blocking `closeout_review` loop and tamper-tracking state machine with an automatic, single-shot non-blocking post-pass review after `record_summary` that reuses unchanged per-target review snapshots and keeps finding IDs strictly monotonic across retries (#1422, #1427). Adds tiered bug evidence grading (`confirmed` vs `needs-review`) at close-out (#1344) and soft wrap-up preserving partial subagent progress before hard timeouts (#1343). Switches `--effort` (`quick` / `standard` / `thorough`) time limits to count local execution time rather than model API/TTFT wait, surfacing high API latency automatically as a report remark (#1413).
+- **Auto model/provider defaults and dynamic thinking levels:** Infers built-in provider/model defaults (e.g. GLM/DeepSeek gateways) with seamless `:off` reasoning mapping so users do not need to hand-tune low-level thinking flags, and documents dynamic thinking effort across CLI help and user guides (#1410, #1415).
+- **OpenHarmony build freshness, scope precision, and structured JSON-first gates:** Detects stale `build.ninja.d` dependencies before enforcing OpenHarmony `--fast-rebuild`, resolves wrapper `chdir` paths, excludes mock implementations from test targets, scopes `quick` accessors cleanly, and supports multi-callable and suffix-qualified C++ symbol matching (#1358, #1359, #1365, #1418, #1419, #1427). Eliminates unsound SHA-based file pinning, ad-hoc prose steers, write-time regex hard blocks, and Markdown-parsing gates in favor of JSON-first structured records and unified language-adapter boundaries (#1248–#1259, #1302–#1338, #1356, #1360, #1363).
+- **ArkTS proof recovery, mini-HAP reliability, and witness consolidation:** Recovers missing Hypium case proofs atomically across batch runs (#1405), carries verified ArkTS recording correction hints between sibling properties (#1408), stabilizes mini-HAP runtime dependencies and recordable examples (#1333, #1340, #1404), and consolidates ArkTS witness routing, property input analysis, and symbol/import resolution (#1345, #1349, #1366, #1375, #1385, #1389, #1428, #1430).
+- **Embedded `pi` 1.10.0, dependencies, and CI/governance:** Upgrades embedded `@earendil-works/pi-coding-agent` and `@earendil-works/pi-ai` to `1.10.0` (#1228, #1247, #1266), `pi-btw` to `0.10.1` (#1346, #1411), and pins `semver` `7.8.6` (#1351). Moves `kotlin-runtime` to the release gate, speeds up Windows smoke and bun/vitest parity CI, drops unused workflows, and codifies repo-wide file-necessity and ArkTS review rules in `AGENTS.md` / `REVIEW.md` (#1361, #1362, #1414, #1423–#1426).
+
+### 中文
+
+正式版。自 0.6.4 以来的变化：
+
+- **单次后置收尾审查、缺陷证据分级与执行时长预算：**将原有的多轮阻断式 `closeout_review` 对抗闭环及防篡改状态机重构为 `record_summary` 落盘后自动触发的单次非阻断后置审查，支持按目标证据快照复用未变审查结果并保持发现编号单调递增，从根本上消除收尾死锁（#1422、#1427）。新增收尾阶段缺陷证据分级（`confirmed` 与 `needs-review`）（#1344），并在硬超时前触发软收尾以保留子代理的部分进展（#1343）。将 `--effort`（`quick` / `standard` / `thorough`）时长上限调整为仅计入本地执行耗时而排除模型 API 与首字等待时间，同时自动将显著的 API 延迟写入报告补充说明（#1413）。
+- **内置模型参数自动推断与动态思考强度：**为 GLM、DeepSeek 等常见模型自动复用内置 Provider 参数与 `:off` 推理映射，无需手工配置底层 thinking 字段，并在命令行帮助与使用文档中明确动态思考强度默认策略（#1410、#1415）。
+- **OpenHarmony 构建新鲜度判定、范围精度与 JSON 优先结构化门禁：**在强制 OpenHarmony `--fast-rebuild` 前校验 `build.ninja.d` 新鲜度并正确解析包装脚本 `chdir` 路径，自动排除 mock 实现并收紧 `quick` 档位存取器范围，支持多调用目标与带后缀限定符的 C++ 符号精确匹配（#1358、#1359、#1365、#1418、#1419、#1427）。全面清理基于 SHA 哈希的文件防篡改、临时文本引导、写入期正则硬拦截及 Markdown 解析门禁，统一收口为 JSON 优先结构化记录与清晰的语言适配器边界（#1248–#1259、#1302–#1338、#1356、#1360、#1363）。
+- **ArkTS 回执恢复、Mini-HAP 稳定性与校验逻辑整合：**支持批量运行中原子化恢复缺失的 Hypium 用例回执（#1405），在同级性质间传递已验证的 ArkTS 记录修正提示（#1408），加固 Mini-HAP 运行时依赖与可记录示例处理（#1333、#1340、#1404），并整合 ArkTS 见证分发路由、性质输入分析及符号/导入解析模块（#1345、#1349、#1366、#1375、#1385、#1389、#1428、#1430）。
+- **内置 `pi` 1.10.0、依赖更新与持续集成治理：**将随包内置的 `@earendil-works/pi-coding-agent` 与 `@earendil-works/pi-ai` 升级至 `1.10.0`（#1228、#1247、#1266），`pi-btw` 升级至 `0.10.1`（#1346、#1411），并固定 `semver` `7.8.6`（#1351）。将 `kotlin-runtime` 迁至发版门禁、加速 Windows 冒烟与 bun/vitest 对齐测试、移除冗余工作流，并在 `AGENTS.md` 与 `REVIEW.md` 中固化全仓文件必要性及 ArkTS PR 三问审稿规范（#1361、#1362、#1414、#1423–#1426）。
+
 ## 0.6.4 - 2026-12-09
 
 ### English

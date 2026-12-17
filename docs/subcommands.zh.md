@@ -13,14 +13,12 @@
 | `fmbot-pbt build-run --build-cmd "<命令>"` | 先运行你给的构建命令，成功后再测试 |
 | `fmbot-pbt arkts-sign` / `fmbot-pbt arkts-test` | 本地 HAP 签名 / 关联本次运行的设备判定，不调用模型 |
 | `fmbot-pbt watch` | 监视分支，每个新提交测试一次 |
-| `fmbot-pbt resume` | 继续一次中断的测试任务 |
-| `fmbot-pbt finalize` | 不调用模型，校验并渲染已有的测试结果 |
+| `fmbot-pbt resume` / `fmbot-pbt finalize` | 继续一次中断的测试任务 / 不调用模型，校验并渲染已有的测试结果 |
 | `fmbot-pbt scan` / `fmbot-pbt coverage` | 列出函数 / 汇总测试进度，不调用模型 |
 | `fmbot-pbt dashboard` / `fmbot-pbt setup` | 本机网页面板 / 交互式模型配置 |
-| `fmbot-pbt skill-install` | 给 coding agent 安装 `pbt-test` skill |
-| `fmbot-pbt kea` | HarmonyOS 真机界面测试（实验性），见 [Kea 指南](kea.zh.md) |
+| `fmbot-pbt skill-install` / `fmbot-pbt kea` | 给 coding agent 安装 `pbt-test` skill / HarmonyOS 真机界面测试（实验性），见 [Kea 指南](kea.zh.md) |
 
-通用参数：`--help` / `-h`（或 `fmbot-pbt help <命令>`）查看用法；`--lang zh` 输出中文；`--effort quick|standard|thorough` 选择[测试深度](#测试深度)；`--time-budget 60m` 设定硬时间上限；`--provider`、`--model`、`--worker-model`、`--thinking` 选择模型；`--target <目录或文件>` 指定被测代码；`--out <目录>` 指定输出目录。不按单个函数筛选时请省略 `--func`。
+通用参数：`--help` / `-h`（或 `fmbot-pbt help <命令>`）查看用法；`--lang zh` 输出中文；`--effort quick|standard|thorough` 选择[测试深度](#测试深度)（常规运行无需传 `--time-budget`，仅在需要硬时间上限时传入）；`--provider`、`--model`、`--worker-model` 选择模型（常规运行请勿传 `--thinking`，任务会按阶段和 `--effort` 动态调整思考等级，仅在覆盖基线或绕过服务商拒绝某等级时传入）；`--target <目录或文件>` 指定被测代码；`--out <目录>` 指定输出目录。不按单个函数筛选时请省略 `--func`。
 
 ## `hook-run`
 
@@ -55,7 +53,7 @@ fmbot-pbt hook-run <sha> [--target <dir|file> [--func <name>]] [--whole] [--base
 
 ```text
 fmbot-pbt build-run --build-cmd "<command>" [--build-dir <dir>] [--target <dir|file> [--func <name>]]
-  [--diff <file> | --commit <sha>] [--spec <file>]... [--out <dir>] [--isolate [--isolate-test-sdk <版本>]] [--arkts-dynamic-import]
+  [--diff <file> | --commit <sha>] [--spec <file>]... [--out <dir>] [--arkts-mini-hap [--arkts-mini-hap-test-sdk <版本>]] [--arkts-dynamic-import]
   [--effort …] [--time-budget <dur>] [--lang zh] [--prompt <text> | --prompt-file <path>]
   [--no-auto-resume | --auto-resume-attempts <n> --auto-resume-wait <seconds>]
   [--provider <p>] [--model <m>] [--worker-model <m>] [--thinking <level>] [--mode text|json|json-full] [--no-coverage]
@@ -95,7 +93,7 @@ fmbot-pbt build-run \
 fmbot-pbt build-run --build-cmd "cmake -S . -B build && cmake --build build --target calc_test" --target src/calc.cpp
 ```
 
-HarmonyOS 应用：`--isolate`（配合 `--target <file.ets|file.ts> --func <name>`）在 `<out>/isolate-hap` 生成迷你 HAP 测试单个函数；依赖 OHPM/HAR 包或系统 API 时请省略 `--isolate`，在原工程中测试。ArkTS 隔离限制、签名、预签名 `--hap`/`--test-hap` 与 `--recover-missing-cases` 等参数见 [ArkTS 指南](pbt/arkts.zh.md)与 [ArkTS 设备指南](arkts-device.zh.md)。
+HarmonyOS 应用：`--arkts-mini-hap`（配合 `--target <file.ets|file.ts> --func <name>`）在 `<out>/isolate-hap` 生成迷你 HAP 测试单个函数；依赖 OHPM/HAR 包或系统 API 时请省略 `--arkts-mini-hap`，在原工程中测试。ArkTS 隔离限制、签名、预签名 `--hap`/`--test-hap` 与 `--recover-missing-cases` 等参数见 [ArkTS 指南](pbt/arkts.zh.md)与 [ArkTS 设备指南](arkts-device.zh.md)。
 
 保存 JSON 事件日志（stdout 只有事件，诊断信息在 stderr；结果仍以 `report.json` 为准）：
 ```bash
@@ -181,11 +179,13 @@ fmbot-pbt watch [--target <dir|file>] [--base <rev>] [--spec <file>]... [--inter
 | 每个测试对象的性质数 | 3–5 | 5–8 | 按需 |
 | 每条性质的输入数 | 约 100 | ≥ 1000 | ≥ 10000 |
 
-**测试对象**是一个函数、方法或一组连续执行的相关操作；性质数按测试对象分别计算，不是全仓或构建目标共用。`hook-run` 与 `watch` 默认 `quick`，其他入口默认 `standard`。超过 400 个实现文件时，单次扫描整个仓库无法认证完整性（退出 `2`）；大型仓库请按模块目录用 `--target <模块目录>` 和独立的 `--out` 分次测试。显式传入的 `--spec` 文档优先，文档未涉及处才从代码推断意图。在时间预算内，范围任务会持续从目标队列取未测目标（扫描分类过的函数，P0 优先），直到队列为空；剩余目标列在报告的完备度记分卡里。
+**测试对象**是一个函数、方法或一组连续执行的相关操作；性质数按测试对象分别计算，不是全仓或构建目标共用。`hook-run` 与 `watch` 默认 `quick`，其他入口默认 `standard`。显式传入的 `--spec` 文档优先，文档未涉及处才从代码推断意图。在时间预算内，范围任务会持续从目标队列取未测目标（P0 优先），直到队列为空。
+
+无改动源时，逐文件记账适用于明确指定的范围，或不超过 40 个实现文件的隐式仓库根范围：索引、在 `PLAN.md` 写跳过理由，或收尾时机器声明缺口并报告部分范围。更大的隐式仓库根范围不要求完整记账，也不保证自动生成缺口备注；需要该保证时请指定 `--target`。超过 400 个实现文件时，全范围扫描以未完成状态停止（退出 `2`）；`resume` 保留证据，不启动模型或设备。大型仓库请按模块用 `--target <模块目录>` 和独立 `--out` 分次测试。
 
 ## 任务阶段
 
-模型路由、思考等级、上下文压缩与托管任务状态根据任务产物推断当前阶段：尚无产物时为 `Scan`，存在未完成的 `PLAN.md` 清单或待审性质设计时为 `Plan`，执行测试时为 `Test`，测试完成或写出 `REPORT.md` 后进入 `Review`。
+模型路由、思考等级、上下文压缩与托管任务状态根据任务产物推断当前阶段：尚无产物时为 `Scan`，存在未完成的 `PLAN.md` 清单或待审性质设计时为 `Plan`，执行测试时为 `Test`，测试完成或写出 `REPORT.md` 后进入 `Review`。`Scan` 与 `Plan` 会自动抬升思考等级到 `xhigh`（按模型能力回退到 `max`/`high`）并在离开后恢复基线，常规运行无需传 `--thinking`。
 
 ## 环境变量
 
@@ -206,5 +206,5 @@ fmbot-pbt watch [--target <dir|file>] [--base <rev>] [--spec <file>]... [--inter
 | `PBT_VERDICTS=off` / `PBT_CARRY=off` | 不记录 / 不复用历史判定结果 |
 | `PBT_OH_WORKSPACE` | OpenHarmony 源码树位置；在源码树内运行时自动识别 |
 | `PBT_PHASE_MODELS` / `PBT_DESIGN_THINKING` | 按阶段指定模型，如 `{"plan":"anthropic/claude-opus-5-5"}` / 扫描和设计性质阶段的思考等级（默认 `xhigh`，`keep` 沿用会话等级） |
-| `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL` | 硬时间预算（如 `60m`、`1h`），自动预留收尾时间 / 只读扫描与复核子代理使用的独立模型 |
+| `PBT_TIME_BUDGET` / `PBT_WORKER_MODEL` | 可选硬时间上限（如 `60m`、`1h`；常规运行请省略，启用后会自动截断扫描并提前冻结收尾） / 只读扫描与复核子代理使用的独立模型 |
 | `PBT_MCP_MAX_CONCURRENT` / `PI_PBT_RUNS_DIR` | MCP 同时运行的测试数（默认 1） / MCP 结果目录（默认 `~/.pi-pbt/runs`） |

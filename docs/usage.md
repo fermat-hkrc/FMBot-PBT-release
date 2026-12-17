@@ -28,8 +28,7 @@ First install fmbot-pbt and configure a model: [installation guide](installation
 
 ## Mode 1: while you develop
 
-Prepare a project that builds and runs. Start `fmbot-pbt` in the project directory, explicitly invoke the bundled skill,
-and supply the inputs for this run:
+In a buildable project, start `fmbot-pbt` and invoke the bundled skill:
 
 ```text
 /skill:pbt-build-run --build-dir /path/to/project --target /path/to/project/src/parser
@@ -37,9 +36,7 @@ and supply the inputs for this run:
   --build-cmd "cmake -S . -B build && cmake --build build --target parser_test"
 ```
 
-The skill takes the arguments of `fmbot-pbt build-run`, runs the same build gate, then tests visibly in this session.
-Use the project's actual paths and build command; omit `--spec` when there is no document. Choose `quick`, `standard`
-or `thorough` explicitly; see [depth](subcommands.md#depth).
+The skill runs `build-run` visibly. Omit `--spec` without docs. Choose [depth](subcommands.md#depth).
 
 To test a commit or a merge request in the session, use `/skill:pbt-hook-run` with the `hook-run` arguments; see
 [skills in a session](subcommands.md#skills-in-a-session).
@@ -53,9 +50,10 @@ fmbot-pbt build-run --build-dir /path/to/project \
   --build-cmd "cmake -S . -B build && cmake --build build --target parser_test"
 ```
 
-Repeat `--spec` for several documents; omit it when none exists. For large repositories, test one module directory at a
-time with separate `--out` directories. Do not edit the active checkout until the run finishes. Read `pbt-out/REPORT.md`,
-review the generated tests in the project's test tree, then commit them with the code. MCP delegation: [reference](subcommands.md#mcp).
+Repeat `--spec` for several documents. Test large repositories module by module with separate `--out` directories.
+Do not edit during a run. Review `pbt-out/REPORT.md` and generated tests before committing. MCP: [reference](subcommands.md#mcp).
+
+`--time-budget` may defer rescans for testing and review. Reports disclose partial scope. `next_targets({"unreadPage":1})` shows unread file hints, not coverage.
 
 ## Mode 2: merge-request gate
 
@@ -75,25 +73,28 @@ Complete GitHub Actions and GitLab CI configurations: [CI examples](ci-examples.
 
 ## Mode 3: full-repo campaign
 
-Test the whole current repository instead of one change: fmbot-pbt finds the targets most worth testing, writes the
-properties and runs them, and reports the bugs it finds. Start `fmbot-pbt` in the repository and ask in plain language
+fmbot-pbt selects targets across the repository, writes and runs properties, and reports bugs.
+Start `fmbot-pbt` in the repository and ask in plain language
 (or `/skill:pbt-workflow`), or run the same request unattended:
 
 ```bash
 fmbot-pbt -p "Run property-based testing (PBT) on this repository: find the targets most worth testing, write the properties and run them, and produce bug reports."
 ```
 
-State the depth in the request (e.g. `effort set to thorough`) or via `PBT_EFFORT`; on a large repository, name
-one module per request. Artifacts land in `pbt-out/`, generated tests in the project's test tree, as in mode 1. The
-exit code of a `-p` run is not a verdict: read `pbt-out/REPORT.md`.
+Set depth in the request or `PBT_EFFORT`; name one module per request on large repositories.
+A `-p` exit code is not a verdict: read `pbt-out/REPORT.md`.
 
 ## Results
 
 | File | Content |
 |---|---|
-| `REPORT.md` / `REPORT.html` | the test report: what was tested, what was found, how to reproduce it |
+| `REPORT.md` / `REPORT.html` | what was tested, findings, reproduction steps, and timing across resumes (active sessions and gaps) |
 | `bug_reports/` | one report per bug, with a minimal reproducing input |
 | `report.json` | the result for programs; format in the [report schema](report-schema.md) |
+
+For all languages, not just ArkTS: unfiled failures retain counterexamples; native evidence requires an executable,
+unsanitized caller chain. Administrative retirement requires independent review of the actual failed command,
+not an arbitrary log quote; it neither erases prior failures nor means the SUT passed.
 
 Reproducing a failure and keeping the generated tests: [reproduction guide](reproducing.md). Every command and
 flag: [reference](subcommands.md).

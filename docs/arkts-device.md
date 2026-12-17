@@ -39,8 +39,9 @@ fmbot-pbt arkts-test --class DisplayPbt --hap app-signed.hap --test-hap entry-oh
 
 - **Normalized OHM URLs.** Pass your working product build command; preflight stages a private `ohosTest` build with `useNormalizedOHMUrl: true` and `PandaCheck.har` only when needed.
 - **Module selector.** For a HAP, the private build keeps the selected app target (for example, `entry@phone@ohosTest`) so module plugins can use its tasks. A HAR needs only `<module>@ohosTest`.
+- **Privileged extensions.** For non-HAR routes, preflight checks `service` and, when the selected product declares `runtimeOS: "OpenHarmony"`, `dataShare` and `uiService`. It records the declaring module and type and requires freshly signed HAPs. The device decides whether the signer has the capability.
 - **After editing tests.** Run the printed test build, sign unsigned output with `arkts-sign`, then run the registered cases. With a no-op product gate (`--build-cmd true`), the report records the build that produced the tested HAP, not `true`. A readiness probe is not a property run.
-- **Isolated test SDK.** With `--isolate --isolate-test-sdk`, preflight verifies `ets/modules.abc` linkage before installing; signing or install failures stop the run before testing.
+- **Isolated test SDK.** With `--arkts-mini-hap --arkts-mini-hap-test-sdk`, preflight verifies `ets/modules.abc` linkage before installing; signing or install failures stop the run before testing.
 
 ## Filing failures and close-out
 
@@ -48,7 +49,7 @@ Record the failing property first, then call `record_bug` with app-facing caller
 
 Link the case’s `deviceObservationIds` when filing a device failure. The bug replay uses the signed app and test HAPs that ran that case; keep both files. If a later rebuild fails, record its command as a build failure. Earlier case results still need their own receipts.
 
-If an agent session is interrupted, resume with `fmbot-pbt resume --out <out>`, or complete offline once receipts are ready via `fmbot-pbt finalize --out <out>` ([details](subcommands.md#resume-and-offline-completion)).
+`resume` lists missing cases and unresolved runs. Proof refusal exits `2` without adding a run. Rebuild as directed and retry the original selection with `--supersedes-run <id>`. [Finalize](subcommands.md#resume-and-offline-completion) withdraws wrong-scope links to passed or resolved runs, retaining receipts.
 
 ## Local signing
 
@@ -58,7 +59,7 @@ fmbot-pbt arkts-sign app-unsigned.hap app-signed.hap --bundle com.example.app --
 ```
 
 `--sign-profile normal` (default) selects `normal`/`hos_normal_app`; `--sign-profile system` selects `system_basic`/`hos_system_app` (legacy `--sign-apl` and `--sign-feature` exit `2`).
-When signing a campaign build in a new shell, set `PBT_OUT_DIR` to the campaign's `--out` directory so `arkts-sign` carries the build evidence to the signed bytes.
+In a new shell, set `PBT_OUT_DIR` to the campaign’s `--out` for signing and testing so the signed HAP retains build proof.
 
 Local signing merges requested permissions, existing ACLs, and repeatable `--acl` entries into the SDK debug profile without modifying SUT scripts.
 
@@ -72,7 +73,7 @@ fmbot-pbt arkts-test --target DEVICE --bundle com.example.app --module entry_tes
   --class DisplayPbt --test-hap current-signed-ohosTest.hap --result-source auto --out pbt-out/device
 ```
 
-`arkts-test` runs deterministically without model calls (`--timeout-ms` defaults to `120000` per case; `--run-timeout-ms` defaults to `1800000`).
+`arkts-test` runs without a model (`--timeout-ms` defaults to `120000` per case; `--run-timeout-ms` defaults to `1800000`).
 `auto` accepts complete stdout results or correlated hilog summaries tagged with the run's UUID marker (or verified bundle PID on legacy runners), writing `result.json` and logs under `<out>/device-run/<run-id>/`.
 
 | Exit | Meaning |
@@ -88,7 +89,7 @@ Register each `Suite#case` with a string literal once along a synchronous path f
 Generated isolates install `FmbotCaseReporter.js` automatically. For existing Hypium 1.0.24/1.0.25 suites, copy `FmbotCaseReporter.js` beside `List.test.ets` and call `installFmbotCaseReporter()` inside `testsuite()` before registering suites.
 
 The reporter emits per-case verdicts through `aa test` output (and `case-report.json`), avoiding hilog ring-buffer drops.
-If an aggregate summary exceeds named case completions, `result.json` records `namedCaseGap` and close-out lists the exact `arkts-test --class 'Suite#case'` commands needed.
+A selected pass with missing names exits 2 (`namedCaseGap`). Named cases remain usable for recovery. The command exit is `commandCode ?? code`.
 
 ### Automatic missing-case and stall recovery
 
@@ -111,9 +112,9 @@ The command runs in `--build-dir` with no stdin and writes fresh signed archives
 
 ### Troubleshooting device results
 
-- **Install errors:** Check `install.log` and `result.json`'s `reason`; privilege or capability rejections (`9568344` with ACL mismatch) require matching signing credentials or a provisioned device.
-- **Progress and stalls:** Inspect `<out>/device-run/<run-id>/progress.json` for last activity; raise `--idle-timeout-ms` for long silent cases, or re-run an resolved inconclusive run with `--supersedes-run <old-run-id>`.
-- **Device locks:** Per-target locks in `~/tmp/fmbot-pbt-device-locks/` prevent overlapping runs on the same device and auto-archive after 30 minutes only once the host process and device bundle have exited.
+- **Install errors:** See `install.log`. Rebuilt test HAP? Supply the matching `--hap` if the installed pair cannot be verified. Pair checks stop before registration; installer failures retain a setup receipt. For `9568344` with ACL mismatch, use authorized signing or a provisioned device.
+- **Stalls:** Check `<out>/device-run/<run-id>/progress.json`. Raise `--idle-timeout-ms` for silent cases; for an authorized retry, use `--supersedes-run <latest-stalled-run-id>`.
+- **Device locks:** Retry once the owner and its `hdc` clients exit and neither `aa` nor the old bundle runs on the target. Locks from older versions still wait 30 minutes.
 
 ## Pre-signed archives
 
@@ -122,6 +123,6 @@ fmbot-pbt build-run --hap app-signed.hap --test-hap test-signed.hap --device-tar
 fmbot-pbt arkts-test --hap app-signed.hap --test-hap test-signed.hap --target DEVICE --out pbt-out/device
 ```
 
-Supplying `--hap` or `--test-hap` executes existing signed archives byte-for-byte without building, signing, calling a model, or generating properties (incompatible with `--isolate`).
-Pre-signed execution skips toolchain discovery entirely, so a machine with neither `HDC` exported nor `hdc` on `PATH` must export `HDC` itself.
+Supplying `--hap` or `--test-hap` executes existing signed archives byte-for-byte without building, signing, calling a model, or generating properties (incompatible with `--arkts-mini-hap`).
+Pre-signed runs skip SDK discovery; set `HDC` if `hdc` is not on `PATH`.
 Exit status is `0`, `1`, or `2` from `<out>/device-run/<run-id>/result.json`; omit archive flags on `build-run` when starting a normal source campaign.
